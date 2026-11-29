@@ -1,0 +1,111 @@
+StationId,StationName,City,State,lat,lon,geo_source,geo_query,km_from_city_centre
+AP001,"Secretariat, Amaravati - APPCB",Amaravati,Andhra Pradesh,16.51478,80.5144,station,Secretariat,0.4
+AP005,"GVM Corporation, Visakhapatnam - APPCB",Visakhapatnam,Andhra Pradesh,17.69355,83.29213,city_centroid,,0.0
+AS001,"Railway Colony, Guwahati - APCB",Guwahati,Assam,26.18088,91.78249,station,Railway Colony,2.8
+BR005,"DRM Office Danapur, Patna - BSPCB",Patna,Bihar,25.58545,85.04483,station,DRM Office Danapur,8.3
+BR006,"Govt. High School Shikarpur, Patna - BSPCB",Patna,Bihar,25.60932,85.12353,city_centroid,,0.0
+BR007,"IGSC Planetarium Complex, Patna - BSPCB",Patna,Bihar,25.60932,85.12353,city_centroid,,0.0
+BR008,"Muradpur, Patna - BSPCB",Patna,Bihar,25.60932,85.12353,city_centroid,,0.0
+BR009,"Rajbansi Nagar, Patna - BSPCB",Patna,Bihar,25.60663,85.10143,station,Rajbansi Nagar,2.2
+BR010,"Samanpura, Patna - BSPCB",Patna,Bihar,25.60932,85.12353,city_centroid,,0.0
+CH001,"Sector-25, Chandigarh - CPCC",Chandigarh,Chandigarh,30.75165,76.75673,station,Sector-25,3.0
+DL001,"Alipur, Delhi - DPCC",Delhi,Delhi,28.79731,77.13867,station,Alipur,16.4
+DL002,"Anand Vihar, Delhi - DPCC",Delhi,Delhi,28.64683,77.31587,station,Anand Vihar,9.9
+DL003,"Ashok Vihar, Delhi - DPCC",Delhi,Delhi,28.68852,77.17393,station,Ashok Vihar,4.9
+DL004,"Aya Nagar, Delhi - IMD",Delhi,Delhi,28.47649,77.13291,station,Aya Nagar,22.7
+DL005,"Bawana, Delhi - DPCC",Delhi,Delhi,28.79966,77.03288,station,Bawana,23.3
+DL006,"Burari Crossing, Delhi - IMD",Delhi,Delhi,28.72859,77.19933,station,Burari Crossing,7.1
+DL007,"CRRI Mathura Road, Delhi - IMD",Delhi,Delhi,28.55009,77.27516,station,CRRI Mathura Road,14.1
+DL008,"DTU, Delhi - CPCB",Delhi,Delhi,28.75082,77.11628,station,DTU,13.6
+DL009,"Dr. Karni Singh Shooting Range, Delhi - DPCC",Delhi,Delhi,28.50008,77.26751,station,Dr. Karni Singh Shooting Range,19.1
+DL010,"Dwarka-Sector 8, Delhi - DPCC",Delhi,Delhi,28.56561,77.06704,station,Dwarka-Sector 8,18.4
+DL011,"East Arjun Nagar, Delhi - CPCB",Delhi,Delhi,28.65695,77.29472,station,East Arjun Nagar,7.7
+DL012,"IGI Airport (T3), Delhi - IMD",Delhi,Delhi,28.55525,77.09035,station,IGI Airport (T3),17.5
+DL013,"IHBAS, Dilshad Garden, Delhi - CPCB",Delhi,Delhi,28.67589,77.32145,station,Dilshad Garden,10.2
+DL014,"ITO, Delhi - CPCB",Delhi,Delhi,28.62819,77.24104,station,ITO,4.9
+DL015,"Jahangirpuri, Delhi - DPCC",Delhi,Delhi,28.72597,77.16266,station,Jahangirpuri,8.5
+DL016,"Jawaharlal Nehru Stadium, Delhi - DPCC",Delhi,Delhi,28.58338,77.23354,station,Jawaharlal Nehru Stadium,9.4
+DL017,"Lodhi Road, Delhi - IMD",Delhi,Delhi,28.58974,77.21633,station,Lodhi Road,8.5
+DL018,"Major Dhyan Chand National Stadium, Delhi - DPCC",Delhi,Delhi,28.61263,77.23733,station,Major Dhyan Chand National Stadium,6.3
+DL019,"Mandir Marg, Delhi - DPCC",Delhi,Delhi,28.63857,77.20358,station,Mandir Marg,3.4
+DL020,"Mundka, Delhi - DPCC",Delhi,Delhi,28.68243,77.03057,station,Mundka,18.3
+DL021,"NSIT Dwarka, Delhi - CPCB",Delhi,Delhi,28.66645,77.21698,city_centroid,,0.0
+DL022,"Najafgarh, Delhi - DPCC",Delhi,Delhi,28.61245,76.98651,station,Najafgarh,23.3
+DL023,"Narela, Delhi - DPCC",Delhi,Delhi,28.84648,77.08566,station,Narela,23.8
+DL024,"Nehru Nagar, Delhi - DPCC",Delhi,Delhi,28.56851,77.25138,station,Nehru Nagar,11.4
+DL025,"North Campus, DU, Delhi - IMD",Delhi,Delhi,28.6891,77.21347,station,North Campus,2.5
+DL026,"Okhla Phase-2, Delhi - DPCC",Delhi,Delhi,28.53749,77.27791,station,Okhla Phase-2,15.5
+DL027,"Patparganj, Delhi - DPCC",Delhi,Delhi,28.61159,77.29056,station,Patparganj,9.4
+DL028,"Punjabi Bagh, Delhi - DPCC",Delhi,Delhi,28.673,77.14612,station,Punjabi Bagh,7.0
+DL029,"Pusa, Delhi - DPCC",Delhi,Delhi,28.6363,77.15764,station,Pusa,6.7
+DL030,"Pusa, Delhi - IMD",Delhi,Delhi,28.6363,77.15764,station,Pusa,6.7
+DL031,"R K Puram, Delhi - DPCC",Delhi,Delhi,28.55038,77.18552,station,R K Puram,13.3
+DL032,"Rohini, Delhi - DPCC",Delhi,Delhi,28.70631,77.10879,station,Rohini,11.4
+DL033,"Shadipur, Delhi - CPCB",Delhi,Delhi,28.65158,77.15826,station,Shadipur,6.0
+DL034,"Sirifort, Delhi - CPCB",Delhi,Delhi,28.55016,77.22491,station,Sirifort,13.0
+DL035,"Sonia Vihar, Delhi - DPCC",Delhi,Delhi,28.71993,77.24818,station,Sonia Vihar,6.7
+DL036,"Sri Aurobindo Marg, Delhi - DPCC",Delhi,Delhi,28.53963,77.20003,station,Sri Aurobindo Marg,14.2
+DL037,"Vivek Vihar, Delhi - DPCC",Delhi,Delhi,28.66916,77.31227,station,Vivek Vihar,9.3
+DL038,"Wazirpur, Delhi - DPCC",Delhi,Delhi,28.68008,77.17022,station,Wazirpur,4.8
+GJ001,"Maninagar, Ahmedabad - GPCB",Ahmedabad,Gujarat,22.99866,72.6114,station,Maninagar,4.1
+HR011,"NISE Gwal Pahari, Gurugram - IMD",Gurugram,Haryana,28.46461,77.02992,city_centroid,,0.0
+HR012,"Sector-51, Gurugram - HSPCB",Gurugram,Haryana,28.4287,77.06669,station,Sector-51,5.4
+HR013,"Teri Gram, Gurugram - HSPCB",Gurugram,Haryana,28.46461,77.02992,city_centroid,,0.0
+HR014,"Vikas Sadan, Gurugram - HSPCB",Gurugram,Haryana,28.46461,77.02992,city_centroid,,0.0
+JH001,"Tata Stadium, Jorapokhar - JSPCB",Jorapokhar,Jharkhand,23.71671,86.41102,city_centroid,,0.0
+KA002,"BTM Layout, Bengaluru - CPCB",Bengaluru,Karnataka,12.914,77.61028,station,BTM Layout,7.3
+KA003,"BWSSB Kadabesanahalli, Bengaluru - CPCB",Bengaluru,Karnataka,12.97679,77.59008,city_centroid,,0.0
+KA004,"Bapuji Nagar, Bengaluru - KSPCB",Bengaluru,Karnataka,12.95567,77.54025,station,Bapuji Nagar,5.9
+KA005,"City Railway Station, Bengaluru - KSPCB",Bengaluru,Karnataka,12.97751,77.57077,station,City Railway Station,2.1
+KA006,"Hebbal, Bengaluru - KSPCB",Bengaluru,Karnataka,13.03822,77.5919,station,Hebbal,6.8
+KA007,"Hombegowda Nagar, Bengaluru - KSPCB",Bengaluru,Karnataka,12.93012,77.60133,station,Hombegowda Nagar,5.3
+KA008,"Jayanagar 5th Block, Bengaluru - KSPCB",Bengaluru,Karnataka,12.9196,77.58338,station,Jayanagar 5th Block,6.4
+KA009,"Peenya, Bengaluru - CPCB",Bengaluru,Karnataka,13.03305,77.53322,station,Peenya,8.8
+KA010,"Sanegurava Halli, Bengaluru - KSPCB",Bengaluru,Karnataka,12.97679,77.59008,city_centroid,,0.0
+KA011,"Silk Board, Bengaluru - KSPCB",Bengaluru,Karnataka,12.91671,77.62141,station,Silk Board,7.5
+KL002,"Kacheripady, Ernakulam - Kerala PCB",Ernakulam,Kerala,9.98591,76.28347,station,Kacheripady,1.1
+KL004,"Vyttila, Kochi - Kerala PCB",Kochi,Kerala,9.96367,76.31813,station,Vyttila,8.1
+KL007,"Kariavattom, Thiruvananthapuram - Kerala PCB",Thiruvananthapuram,Kerala,8.55494,76.8855,station,Kariavattom,10.1
+KL008,"Plammoodu, Thiruvananthapuram - Kerala PCB",Thiruvananthapuram,Kerala,8.48823,76.94755,city_centroid,,0.0
+MP001,"T T Nagar, Bhopal - MPPCB",Bhopal,Madhya Pradesh,23.2287,77.40029,station,T T Nagar,3.3
+MH005,"Bandra, Mumbai - MPCB",Mumbai,Maharashtra,19.05498,72.84022,station,Bandra,3.0
+MH006,"Borivali East, Mumbai - MPCB",Mumbai,Maharashtra,19.21872,72.86549,station,Borivali East,18.2
+MH007,"Chhatrapati Shivaji Intl. Airport (T2), Mumbai - MPCB",Mumbai,Maharashtra,19.10233,72.87447,station,Chhatrapati Shivaji Intl. Airport (T2),5.3
+MH008,"Colaba, Mumbai - MPCB",Mumbai,Maharashtra,18.92197,72.83457,station,Colaba,15.2
+MH009,"Kurla, Mumbai - MPCB",Mumbai,Maharashtra,19.06528,72.87938,station,Kurla,1.6
+MH010,"Powai, Mumbai - MPCB",Mumbai,Maharashtra,19.11872,72.90735,station,Powai,8.1
+MH011,"Sion, Mumbai - MPCB",Mumbai,Maharashtra,19.04652,72.86328,station,Sion,1.1
+MH012,"Vasai West, Mumbai - MPCB",Mumbai,Maharashtra,19.055,72.8692,city_centroid,,0.0
+MH013,"Vile Parle West, Mumbai - MPCB",Mumbai,Maharashtra,19.10391,72.8403,station,Vile Parle West,6.2
+MH014,"Worli, Mumbai - MPCB",Mumbai,Maharashtra,18.99884,72.81703,station,Worli,8.3
+ML001,"Lumpyngngad, Shillong - Meghalaya PCB",Shillong,Meghalaya,25.57599,91.88279,city_centroid,,0.0
+MZ001,"Sikulpuikawn, Aizawl - Mizoram PCB",Aizawl,Mizoram,23.72776,92.71799,city_centroid,,0.0
+OD001,"GM Office, Brajrajnagar - OSPCB",Brajrajnagar,Odisha,21.84986,83.92547,city_centroid,,0.0
+OD002,"Talcher Coalfields,Talcher - OSPCB",Talcher,Odisha,20.94582,85.21117,city_centroid,,0.0
+PB001,"Golden Temple, Amritsar - PPCB",Amritsar,Punjab,31.61998,74.87653,station,Golden Temple,1.8
+RJ004,"Adarsh Nagar, Jaipur - RSPCB",Jaipur,Rajasthan,26.89867,75.81636,station,Adarsh Nagar,1.9
+RJ005,"Police Commissionerate, Jaipur - RSPCB",Jaipur,Rajasthan,26.91603,75.80154,station,Police Commissionerate,1.7
+RJ006,"Shastri Nagar, Jaipur - RSPCB",Jaipur,Rajasthan,26.94604,75.80231,station,Shastri Nagar,3.8
+TN001,"Alandur Bus Depot, Chennai - CPCB",Chennai,Tamil Nadu,13.08009,80.2808,city_centroid,,0.0
+TN002,"Manali Village, Chennai - TNPCB",Chennai,Tamil Nadu,13.08009,80.2808,city_centroid,,0.0
+TN003,"Manali, Chennai - CPCB",Chennai,Tamil Nadu,13.18106,80.26942,station,Manali,11.3
+TN004,"Velachery Res. Area, Chennai - CPCB",Chennai,Tamil Nadu,13.08009,80.2808,city_centroid,,0.0
+TN005,"SIDCO Kurichi, Coimbatore - TNPCB",Coimbatore,Tamil Nadu,11.00181,76.96284,city_centroid,,0.0
+TG001,"Bollaram Industrial Area, Hyderabad - TSPCB",Hyderabad,Telangana,17.36059,78.47406,city_centroid,,0.0
+TG002,"Central University, Hyderabad - TSPCB",Hyderabad,Telangana,17.46695,78.3301,station,Central University,19.3
+TG003,"ICRISAT Patancheru, Hyderabad - TSPCB",Hyderabad,Telangana,17.49631,78.26777,station,ICRISAT Patancheru,26.6
+TG004,"IDA Pashamylaram, Hyderabad - TSPCB",Hyderabad,Telangana,17.36059,78.47406,city_centroid,,0.0
+TG005,"Sanathnagar, Hyderabad - TSPCB",Hyderabad,Telangana,17.45697,78.44348,station,Sanathnagar,11.2
+TG006,"Zoo Park, Hyderabad - TSPCB",Hyderabad,Telangana,17.3569,78.45149,station,Zoo Park,2.4
+UP012,"Central School, Lucknow - CPCB",Lucknow,Uttar Pradesh,26.88246,81.00043,station,Central School,8.2
+UP013,"Gomti Nagar, Lucknow - UPPCB",Lucknow,Uttar Pradesh,26.86117,81.00392,station,Gomti Nagar,7.3
+UP014,"Lalbagh, Lucknow - CPCB",Lucknow,Uttar Pradesh,26.79083,80.87018,station,Lalbagh,8.3
+UP015,"Nishant Ganj, Lucknow - UPPCB",Lucknow,Uttar Pradesh,26.8381,80.9346,city_centroid,,0.0
+UP016,"Talkatora District Industries Center, Lucknow - CPCB",Lucknow,Uttar Pradesh,26.8381,80.9346,city_centroid,,0.0
+WB007,"Ballygunge, Kolkata - WBPCB",Kolkata,West Bengal,22.52803,88.36591,station,Ballygunge,5.0
+WB008,"Bidhannagar, Kolkata - WBPCB",Kolkata,West Bengal,22.59177,88.39082,station,Bidhannagar,3.5
+WB009,"Fort William, Kolkata - WBPCB",Kolkata,West Bengal,22.5545,88.33801,station,Fort William,3.3
+WB010,"Jadavpur, Kolkata - WBPCB",Kolkata,West Bengal,22.4955,88.3709,station,Jadavpur,8.6
+WB011,"Rabindra Bharati University, Kolkata - WBPCB",Kolkata,West Bengal,22.62697,88.3805,station,Rabindra Bharati University,6.3
+WB012,"Rabindra Sarobar, Kolkata - WBPCB",Kolkata,West Bengal,22.51226,88.36357,station,Rabindra Sarobar,6.7
+WB013,"Victoria, Kolkata - WBPCB",Kolkata,West Bengal,22.54978,88.33911,station,Victoria,3.6

@@ -1,0 +1,22 @@
+@"
+# data - rebuilt by src/data/download_*.py
+data/raw/
+data/interim/
+data/processed/
+*.parquet
+*.zip
+
+# environment and secrets
+.venv/
+.env
+.cdsapirc
+
+# python and jupyter junk
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# trained models
+models/*.pkl
+models/*.joblib
+"@ | Set-Content -Encoding ascii .gitignore
