@@ -33,23 +33,25 @@ Rebuild and run a notebook: `python notebooks\_build\build_X_nb.py`, then `pytho
 | RMSE | 58.5 | 54.0 | **50.1** | 54.3 | 51.9 | 51.2 |
 | Validation RMSE (used for selection) | 63.8 | 54.4 | 51.5 | 55.8 | 51.1 | **51.0** (chosen) |
 
-## Running now
+## Also done (afternoon of 2026-11-30)
 
-**Analysis A, ablation** (`src/models/ablation.py`), started 12:30. DT, HistGB, RF and XGBoost are done. AdaBoost (12 variants of about 15 min each) should finish around 15:30–15:45.
-- Log: `reports\logs\ablation.log`. It is resumable: rerun the same command and finished variants are skipped.
-- Output: `reports/tables/ablation.csv`, `feature_selection.csv`
+- **Analysis A, ablation:** 60 refits, in `reports/tables/ablation.csv` and `feature_selection.csv`; notebook `06_ablation.ipynb` with findings.
+- **Feature-group fix:** `feature_group()` had put `city_nb_PM25_rollmean24` in "other pollutant history". The fix moves the city check first; the two affected ablation variants were rerun.
+- **Notebook 07** re-rendered with the corrected groups and the axis fix.
+- **R² context:** `src/models/r2_context.py` writes `reports/tables/r2_context.csv`. It shows why hourly R² (0.63–0.65) is lower than daily-mean R² (0.77), random splits (0.74) and 1 h horizons (0.87).
+- **Documents** (Claude Docs; export to Word or PDF from the doc):
+  - Report: https://claude.ai/artifact/2TuCty1F3WXY3baEdAtKBX
+  - Viva guide: https://claude.ai/artifact/NfgDHYrevrqRyMoU1az9Z7
 
 ## Next steps (Claude)
 
-1. When the ablation finishes:
-   - build and run `notebooks/06_ablation.ipynb` with `notebooks/_build/build_ablation_nb.py`;
-   - write its findings.
-2. Re-render notebook 07 for the symlog axis fix, already made in the builder, then re-insert `f07.md`.
-3. Write the viva guide, and slides or a report once the user answers the open question.
+1. Optional: slides for the presentation, if the course needs them.
+2. Optional: commit the work to git (only when the user asks).
 
 ## Open questions for the user
 
-- [ ] **Deliverables:** slides, a report, or both? Is there a course template?
+- [x] **Deliverables:** a report and a viva guide were requested and written.
+- [ ] Slides: not requested yet.
 
 ## Environment notes
 

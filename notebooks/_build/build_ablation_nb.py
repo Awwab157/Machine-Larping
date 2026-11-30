@@ -94,12 +94,17 @@ pca = reg[(reg.eval_set == 'test_known') & reg.variant.str.startswith('PCA')].se
 n_pca = reg[reg.variant.str.startswith('PCA')].variant.iloc[0]
 cmp = pd.DataFrame({'all 110 features': ref_t, sv: ref_t + dt.loc[sv], n_pca: pca.reindex(models)})
 display(cmp.round(2))
-fig, ax = plt.subplots(figsize=(8.5, 3.6)); x = np.arange(len(models)); w = 0.27
-for i, (c, a) in enumerate(zip(cmp.columns, [1, 0.65, 0.35])):
-    ax.bar(x + (i - 1)*w, cmp[c], w*0.92, color=[COLOR[m] for m in models], alpha=a, label=c)
-ax.set_xticks(x, models, fontsize=9); ax.set_ylabel('test RMSE, known stations'); ax.grid(axis='x', visible=False)
-ax.set_ylim(cmp.min().min() * 0.9, cmp.max().max() * 1.03)
-ax.legend(fontsize=8, ncol=3, loc='upper center'); ax.set_title('All features vs selected subset vs PCA (opacity = variant)')
+dsel, dpca = cmp[sv] - cmp['all 110 features'], cmp[n_pca] - cmp['all 110 features']
+fig, ax = plt.subplots(figsize=(8.5, 3.6)); x = np.arange(len(models)); w = 0.36
+b1 = ax.bar(x - w/2, dsel, w*0.92, color=SERIES[0], label=sv)
+b2 = ax.bar(x + w/2, dpca, w*0.92, color='#9a9a9a', label=n_pca)
+for bars in (b1, b2):
+    for b in bars:
+        v = b.get_height(); ax.text(b.get_x() + b.get_width()/2, v + (0.08 if v >= 0 else -0.08), f'{v:+.1f}',
+                                    ha='center', va='bottom' if v >= 0 else 'top', fontsize=8, color=INK)
+ax.axhline(0, color=INK2, lw=1); ax.set_xticks(x, models, fontsize=9); ax.grid(axis='x', visible=False)
+ax.set_ylabel('change in test RMSE vs all 110 features'); ax.legend(fontsize=8, loc='upper left')
+ax.set_title('32 selected features match all 110 for the ensembles; PCA costs up to 3 µg/m³ (above zero = worse)')
 plt.tight_layout(); plt.savefig(FIG/'all_selected_pca.png', dpi=150); plt.show()""")
 
 md("## 5. Findings\n\n_(Written after the run.)_")

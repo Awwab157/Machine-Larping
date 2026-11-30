@@ -30,12 +30,12 @@ def feature_group(c: str) -> str:
     """Feature group used by the ablation (Analysis A) and grouped SHAP (Analysis F)."""
     if c.startswith(("miss_", "censored_")):
         return "missing / censor flags"
+    if c.startswith("city_"):  # before the _rollmean24 rule: city_nb_PM25_rollmean24 is a neighbour feature
+        return "city neighbours"
     if c.startswith("PM25_"):
         return "PM2.5 history"
     if "_lag" in c or c.endswith("_rollmean24"):
         return "other pollutant history"
-    if c.startswith("city_"):
-        return "city neighbours"
     if c.startswith("w_"):
         return "weather (at t)"
     if c.startswith("fire_"):

@@ -1,0 +1,12 @@
+﻿[15:04:46] data ready | 12 variants x 5 models
+[15:04:52] DecisionTree           without city neighbours                       val RMSE 55.01 | test_known 53.02 | 6s
+[15:04:56] DecisionTree           without other pollutant history               val RMSE 54.47 | test_known 54.33 | 3s
+[15:05:37] HistGradientBoosting   without city neighbours                       val RMSE 51.02 | test_known 51.85 | 32s
+[15:06:13] HistGradientBoosting   without other pollutant history               val RMSE 51.30 | test_known 51.82 | 26s
+[15:06:58] RandomForest           without city neighbours                       val RMSE 51.55 | test_known 50.17 | 37s
+[15:07:37] RandomForest           without other pollutant history               val RMSE 51.41 | test_known 50.04 | 32s
+[15:08:12] XGBoost                without city neighbours                       val RMSE 51.31 | test_known 51.33 | 30s
+[15:08:40] XGBoost                without other pollutant history               val RMSE 51.12 | test_known 51.11 | 24s
+[15:17:09] AdaBoost               without city neighbours                       val RMSE 55.71 | test_known 54.62 | 504s
+[15:24:01] AdaBoost               without other pollutant history               val RMSE 55.64 | test_known 54.14 | 407s
+[15:24:01] ablation complete

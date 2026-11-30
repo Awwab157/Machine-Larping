@@ -54,3 +54,11 @@
 [13:28:37] AdaBoost               without calendar                              val RMSE 55.95 | test_known 54.50 | 491s
 [13:38:16] AdaBoost               without city neighbours                       val RMSE 55.93 | test_known 54.52 | 564s
 [13:54:49] AdaBoost               without current pollutants                    val RMSE 56.31 | test_known 55.23 | 985s
+[14:06:14] AdaBoost               without fires                                 val RMSE 55.33 | test_known 54.24 | 678s
+[14:15:06] AdaBoost               without location & profile                    val RMSE 55.86 | test_known 53.31 | 525s
+[14:27:11] AdaBoost               without missing / censor flags                val RMSE 55.96 | test_known 54.66 | 715s
+[14:40:34] AdaBoost               without other pollutant history               val RMSE 55.66 | test_known 54.45 | 794s
+[14:48:12] AdaBoost               without weather (at t)                        val RMSE 56.44 | test_known 54.77 | 451s
+[14:59:57] AdaBoost               all + perfect weather forecast (fc_)          val RMSE 52.94 | test_known 53.38 | 695s
+[15:04:00] AdaBoost               selected (32 features)                        val RMSE 55.89 | test_known 54.29 | 239s
+[15:04:01] ablation complete
