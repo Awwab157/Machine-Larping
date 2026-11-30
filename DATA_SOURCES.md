@@ -28,12 +28,12 @@ This project forecasts hourly air quality at Indian monitoring stations. The tab
 ## 3. ERA5 meteorology
 - **Variables (hourly, UTC):** temperature_2m, relative_humidity_2m, dew_point_2m, surface_pressure, precipitation, wind_speed_10m, wind_direction_10m, wind_gusts_10m, cloud_cover, shortwave_radiation, boundary_layer_height and et0_fao_evapotranspiration.
 - **Spatial alignment:** each station maps to its nearest 0.25° ERA5 grid cell (`station_cells.csv`). The 110 stations fall in 36 unique cells, and Delhi's 38 stations share a handful of them, so stations in the same cell get identical weather.
-- **Temporal alignment:** CPCB timestamps are IST (UTC+5:30), so each CPCB hour falls at :30 past a UTC hour. Weather for an IST hour is interpolated linearly between the two neighbouring ERA5 hours. The data starts on 2014-12-20 so that lagged weather is available from the first CPCB row.
+- **Temporal alignment:** CPCB timestamps are IST (UTC+5:30), so each CPCB hour falls at :30 past a UTC hour. The strict weather features use the **latest ERA5 hour at or before t** (`floor(t_utc)`). Averaging the two neighbouring hours would use an hour 30 minutes after t, which is leakage. The 24 h aggregates end at that hour. The data starts on 2014-12-20 so that lagged weather is available from the first CPCB row.
 - **Leakage caveat:** ERA5 is a reanalysis, which is effectively observed weather. Using weather at the target time gives a "perfect weather forecast" (nowcast) setup. Our choice between that and lagged weather only is set out in the leakage audit.
 
 ## 4. NASA FIRMS active fires
 - **Data:** MODIS Collection 6.1 detections over India for 2014–2020, about 68k–91k per year. Each row has a location, date and time (UTC), confidence, FRP (fire radiative power, in MW) and day/night flag.
-- **Planned features:** for each station and day D, the count of detections and the sum of FRP within 100 km and 300 km of the station (haversine distance). Only fires up to day D-1 are used, so every feature is known at forecast time. An upwind-weighted variant uses the ERA5 wind direction.
+- **Features:** counts of detections (confidence of at least 30) within 100 km and 300 km of the station (haversine distance), and the summed FRP within 300 km, over trailing 24 h and 72 h windows that end 3 h before t: (t-27 h, t-3 h] for 24 h. The 3 h gap allows for FIRMS publication latency. `fire_upwind300_24h` weights each fire by the cosine of the angle between the wind direction (at the fire hour) and the fire's bearing from the station, clipped at 0.
 - **Sanity check:** within 300 km of Delhi, 68% of all detections fall in October–November, matching post-monsoon stubble burning in Punjab and Haryana. A secondary peak in April–May comes from wheat-residue burning.
 - **Caveats:** MODIS misses small and cloud-covered fires, and it observes only at fixed satellite overpass times (about 10:30 and 13:30 local). The counts are an index of fire activity, not of emissions.
 
@@ -47,6 +47,6 @@ This project forecasts hourly air quality at Indian monitoring stations. The tab
 | Data | Joined to `station_hour` on | Method |
 |---|---|---|
 | stations, stations_geo | `StationId` | exact key match |
-| ERA5 | `StationId` → `cell_id`, then time | IST→UTC conversion plus interpolation between neighbouring hours |
-| FIRMS | `StationId` + date | daily aggregation by distance, lagged by one day |
+| ERA5 | `StationId` → `cell_id`, then time | IST→UTC conversion, latest ERA5 hour at or before t |
+| FIRMS | `StationId` + hour | hourly counts by distance, trailing windows ending 3 h before t |
 | Calendar | date (IST) | exact key match |

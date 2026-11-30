@@ -1,0 +1,20 @@
+﻿[09:52:39] 109 features
+[09:52:44] train 250,298 | val 309,300 | test 769,368
+[09:52:45] baselines done
+[09:53:49] DecisionTree: best val RMSE 55.22 with {'max_depth': 15, 'min_samples_leaf': 200, 'max_features': None}
+[09:54:20] DecisionTree: refit 14s, evaluated, classifier done
+[10:00:16] RandomForest: best val RMSE 51.73 with {'n_estimators': 100, 'max_depth': 16, 'min_samples_leaf': 10, 'max_features': 'sqrt', 'max_samples': 0.5}
+[10:01:25] RandomForest: refit 22s, evaluated, classifier done
+[10:17:44] AdaBoost: best val RMSE 54.88 with {'depth': 8, 'n_estimators': 50, 'learning_rate': 0.1, 'loss': 'linear'}
+[10:35:33] AdaBoost: refit 558s, evaluated, classifier done
+[10:41:23] HistGradientBoosting: best val RMSE 51.41 with {'max_iter': 400, 'learning_rate': 0.05, 'max_leaf_nodes': 63, 'min_samples_leaf': 100, 'l2_regularization': 0.0}
+[10:42:47] HistGradientBoosting: refit 27s, evaluated, classifier done
+[10:50:46] XGBoost: best val RMSE 59.95 with {'n_estimators': 800, 'learning_rate': 0.03, 'max_depth': 10, 'subsample': 0.8, 'colsample_bytree': 0.5, 'min_child_weight': 1}
+[10:55:15] XGBoost: refit 120s, evaluated, classifier done
+[10:55:16] PCA: 60 components explain 95.2% of variance (from 109 features)
+[10:55:34] PCA DecisionTree: done
+[10:56:06] PCA RandomForest: done
+[11:04:54] PCA AdaBoost: done
+[11:05:26] PCA HistGradientBoosting: done
+[11:07:12] PCA XGBoost: done
+[11:07:12] benchmark complete

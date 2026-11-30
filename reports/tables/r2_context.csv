@@ -1,0 +1,10 @@
+setup,R2,note
+"Ours: hourly PM2.5, t+24 h, test year, known stations (XGBoost)",0.632,our headline protocol
+"Ours: hourly PM2.5, t+24 h, test year, known stations (RandomForest)",0.647,our headline protocol
+"Persistence baseline, same rows",0.519,
+"Same XGBoost forecasts, R2 on log(1+PM2.5)",0.605,no gain here: the log scale does not explain higher R2
+"Same XGBoost forecasts, scored as daily means per station",0.773,"23,646 station-days with >= 18 hours"
+"Same XGBoost forecasts, Delhi only",0.607,lower: a single city spans a narrower range of conditions
+"XGBoost retrained, random 80/20 row split of 2015-2018",0.737,shuffled rows: neighbouring hours and same-city stations on both sides
+XGBoost + observed weather at t+24 h (perfect forecast),0.665,leaks future weather unless framed as a nowcast
+Persistence alone at a 1 h horizon (EDA),0.87,a 1 h task is easy; persistence needs no model

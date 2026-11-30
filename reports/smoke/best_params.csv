@@ -1,0 +1,6 @@
+,params
+DecisionTree,"{'max_depth': 19, 'min_samples_leaf': 50, 'max_features': 0.5}"
+RandomForest,"{'n_estimators': 100, 'max_depth': 16, 'min_samples_leaf': 20, 'max_features': 0.3, 'max_samples': 0.3}"
+AdaBoost,"{'depth': 7, 'n_estimators': 100, 'learning_rate': 1.0, 'loss': 'linear'}"
+HistGradientBoosting,"{'max_iter': 800, 'learning_rate': 0.03, 'max_leaf_nodes': 63, 'min_samples_leaf': 200, 'l2_regularization': 0.1}"
+XGBoost,"{'n_estimators': 200, 'learning_rate': 0.03, 'max_depth': 9, 'subsample': 0.8, 'colsample_bytree': 1.0, 'min_child_weight': 1}"

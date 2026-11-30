@@ -1,0 +1,8 @@
+,population (train),sample
+rows,852835.0,250298.0
+stations,74.0,74.0
+years,4.0,4.0
+target mean,93.385,93.279
+target median,61.26,61.25
+target 99th pct,473.0,471.001
+share Poor or worse,0.331,0.33

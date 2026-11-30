@@ -10,3 +10,8 @@ ipykernel
 matplotlib
 nbclient
 nbformat
+scikit-learn
+xgboost
+joblib
+shap
+streamlit

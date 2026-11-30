@@ -1,0 +1,56 @@
+﻿[12:30:21] correlation filter: 110 -> 105
+[12:32:14] permutation importance: kept 32 features covering 95% of total importance
+[12:32:18] data ready | 12 variants x 5 models
+[12:32:23] DecisionTree           all features                                  val RMSE 54.41 | test_known 54.01 | 5s
+[12:32:26] DecisionTree           without PM2.5 history                         val RMSE 55.60 | test_known 55.33 | 3s
+[12:32:31] DecisionTree           without calendar                              val RMSE 54.43 | test_known 52.59 | 4s
+[12:32:36] DecisionTree           without city neighbours                       val RMSE 54.33 | test_known 53.06 | 4s
+[12:32:40] DecisionTree           without current pollutants                    val RMSE 55.48 | test_known 56.08 | 4s
+[12:32:44] DecisionTree           without fires                                 val RMSE 54.68 | test_known 53.37 | 4s
+[12:32:48] DecisionTree           without location & profile                    val RMSE 55.44 | test_known 52.30 | 4s
+[12:32:52] DecisionTree           without missing / censor flags                val RMSE 55.06 | test_known 54.70 | 4s
+[12:32:56] DecisionTree           without other pollutant history               val RMSE 55.32 | test_known 54.05 | 3s
+[12:33:00] DecisionTree           without weather (at t)                        val RMSE 54.55 | test_known 54.37 | 3s
+[12:33:05] DecisionTree           all + perfect weather forecast (fc_)          val RMSE 51.88 | test_known 53.95 | 5s
+[12:33:07] DecisionTree           selected (32 features)                        val RMSE 54.35 | test_known 55.00 | 2s
+[12:33:58] HistGradientBoosting   all features                                  val RMSE 51.06 | test_known 51.86 | 41s
+[12:34:39] HistGradientBoosting   without PM2.5 history                         val RMSE 52.32 | test_known 52.31 | 30s
+[12:35:21] HistGradientBoosting   without calendar                              val RMSE 50.47 | test_known 51.87 | 33s
+[12:36:06] HistGradientBoosting   without city neighbours                       val RMSE 51.18 | test_known 51.83 | 35s
+[12:36:44] HistGradientBoosting   without current pollutants                    val RMSE 51.48 | test_known 51.78 | 29s
+[12:37:26] HistGradientBoosting   without fires                                 val RMSE 51.03 | test_known 52.04 | 33s
+[12:38:13] HistGradientBoosting   without location & profile                    val RMSE 50.26 | test_known 51.15 | 37s
+[12:38:49] HistGradientBoosting   without missing / censor flags                val RMSE 51.15 | test_known 51.80 | 27s
+[12:39:27] HistGradientBoosting   without other pollutant history               val RMSE 51.30 | test_known 51.58 | 29s
+[12:40:05] HistGradientBoosting   without weather (at t)                        val RMSE 52.97 | test_known 52.78 | 29s
+[12:40:52] HistGradientBoosting   all + perfect weather forecast (fc_)          val RMSE 46.60 | test_known 49.50 | 38s
+[12:41:11] HistGradientBoosting   selected (32 features)                        val RMSE 51.35 | test_known 51.29 | 10s
+[12:41:55] RandomForest           all features                                  val RMSE 51.53 | test_known 50.09 | 37s
+[12:42:30] RandomForest           without PM2.5 history                         val RMSE 52.54 | test_known 51.39 | 29s
+[12:43:12] RandomForest           without calendar                              val RMSE 51.53 | test_known 50.16 | 35s
+[12:44:13] RandomForest           without city neighbours                       val RMSE 51.49 | test_known 50.24 | 53s
+[12:44:54] RandomForest           without current pollutants                    val RMSE 51.71 | test_known 50.40 | 34s
+[12:45:41] RandomForest           without fires                                 val RMSE 51.64 | test_known 50.35 | 39s
+[12:46:26] RandomForest           without location & profile                    val RMSE 51.65 | test_known 49.95 | 38s
+[12:47:13] RandomForest           without missing / censor flags                val RMSE 51.49 | test_known 50.14 | 39s
+[12:47:52] RandomForest           without other pollutant history               val RMSE 51.47 | test_known 49.98 | 33s
+[12:48:32] RandomForest           without weather (at t)                        val RMSE 52.42 | test_known 50.57 | 34s
+[12:49:25] RandomForest           all + perfect weather forecast (fc_)          val RMSE 47.82 | test_known 48.26 | 42s
+[12:49:59] RandomForest           selected (32 features)                        val RMSE 51.32 | test_known 50.20 | 28s
+[12:50:40] XGBoost                all features                                  val RMSE 50.98 | test_known 51.16 | 34s
+[12:51:18] XGBoost                without PM2.5 history                         val RMSE 52.47 | test_known 51.87 | 33s
+[12:52:01] XGBoost                without calendar                              val RMSE 50.60 | test_known 51.22 | 34s
+[12:52:45] XGBoost                without city neighbours                       val RMSE 51.08 | test_known 51.39 | 36s
+[12:53:31] XGBoost                without current pollutants                    val RMSE 51.43 | test_known 51.37 | 41s
+[12:54:18] XGBoost                without fires                                 val RMSE 51.35 | test_known 51.48 | 40s
+[12:54:56] XGBoost                without location & profile                    val RMSE 50.17 | test_known 50.21 | 33s
+[12:55:33] XGBoost                without missing / censor flags                val RMSE 51.09 | test_known 51.34 | 32s
+[12:56:03] XGBoost                without other pollutant history               val RMSE 51.10 | test_known 50.95 | 26s
+[12:56:36] XGBoost                without weather (at t)                        val RMSE 52.58 | test_known 52.40 | 28s
+[12:57:15] XGBoost                all + perfect weather forecast (fc_)          val RMSE 46.06 | test_known 48.82 | 35s
+[12:57:30] XGBoost                selected (32 features)                        val RMSE 51.15 | test_known 51.29 | 12s
+[13:13:15] AdaBoost               all features                                  val RMSE 55.82 | test_known 54.34 | 937s
+[13:20:21] AdaBoost               without PM2.5 history                         val RMSE 55.90 | test_known 55.87 | 419s
+[13:28:37] AdaBoost               without calendar                              val RMSE 55.95 | test_known 54.50 | 491s
+[13:38:16] AdaBoost               without city neighbours                       val RMSE 55.93 | test_known 54.52 | 564s
+[13:54:49] AdaBoost               without current pollutants                    val RMSE 56.31 | test_known 55.23 | 985s

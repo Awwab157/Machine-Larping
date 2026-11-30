@@ -58,12 +58,16 @@ st_city = pd.read_csv(ROOT / "data" / "raw" / "cpcb" / "stations.csv").set_index
 trn = cl[cl.Datetime < "2019-01-01"].assign(City=lambda d: d.StationId.map(st_city))
 sp = trn.groupby(["StationId", trn.Datetime.dt.month, trn.Datetime.dt.hour])["PM2.5"].median()
 cp = trn.groupby(["City", trn.Datetime.dt.month, trn.Datetime.dt.hour])["PM2.5"].median()
+gp = trn.groupby([trn.Datetime.dt.month, trn.Datetime.dt.hour])["PM2.5"].median()
 
 
 def prof_at(sid, t):
+    """Training-only profile, station -> city -> all-India (D19)."""
     v = sp.get((sid, t.month, t.hour), np.nan)
     if np.isnan(v):
         v = cp.get((st_city[sid], t.month, t.hour), np.nan)
+    if np.isnan(v):
+        v = gp.get((t.month, t.hour), np.nan)
     return 0.0 if np.isnan(v) else v
 
 
@@ -129,3 +133,4 @@ w = max(len(n) for n, _, _ in results)
 for name, status, detail in results:
     print(f"{status}  {name:<{w}}  {detail}")
 print(f"\n{sum(s == 'PASS' for _, s, _ in results)}/{len(results)} checks passed")
+raise SystemExit(0 if all(s == "PASS" for _, s, _ in results) else 1)

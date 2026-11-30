@@ -28,7 +28,8 @@ def snapshot() -> str:
     eta = "estimating..."
     recent = [f.stat().st_mtime for f in files[-30:]]
     if len(recent) >= 2 and done < total:
-        rate = (recent[-1] - recent[0]) / (len(recent) - 1)  # seconds per file
+        gaps = [b - a for a, b in zip(recent, recent[1:])]
+        rate = sorted(gaps)[len(gaps) // 2]  # median seconds per file (ignores pauses such as quota waits)
         finish = datetime.now() + timedelta(seconds=rate * (total - done))
         eta = f"~{rate * (total - done) / 60:.0f} min left (around {finish:%H:%M}), {rate:.0f} s per file"
     elif done >= total:

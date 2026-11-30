@@ -54,20 +54,29 @@ def rolling(x: np.ndarray, pos: np.ndarray, w: int, fn: str) -> np.ndarray:
     return r
 
 
-def profiles(df: pd.DataFrame, cols: list[str]) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Station x month x hour and city x month x hour medians from the TRAINING period only."""
+def profiles(df: pd.DataFrame, cols: list[str]) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Station, city and all-India x month x hour medians from the TRAINING period only."""
     tr = df[df.Datetime < TRAIN_END]
     st = tr.groupby(["StationId", "month", "hour"])[cols].median()
     ct = tr.groupby(["City", "month", "hour"])[cols].median()
-    return st, ct
+    gl = tr.groupby(["month", "hour"])[cols].median()
+    return st, ct, gl
 
 
-def lookup(df, st_prof, ct_prof, col, month, hour):
+def lookup(df, profs, col, month, hour, return_level=False):
+    """Profile value with fallback station -> city -> all-India (D19). Level: 0 station, 1 city, 2 all-India.
+    Without the last fallback, station-months and new cities with no training history stayed NaN, a
+    missing pattern never seen in training that XGBoost routed badly."""
+    st_prof, ct_prof, gl_prof = profs
     k1 = pd.MultiIndex.from_arrays([df.StationId, month, hour])
     k2 = pd.MultiIndex.from_arrays([df.City, month, hour])
+    k3 = pd.MultiIndex.from_arrays([month, hour])
     v = st_prof[col].reindex(k1).to_numpy()
-    fb = ct_prof[col].reindex(k2).to_numpy()
-    return np.where(np.isnan(v), fb, v)
+    c = ct_prof[col].reindex(k2).to_numpy()
+    g = gl_prof[col].reindex(k3).to_numpy()
+    level = np.where(~np.isnan(v), 0, np.where(~np.isnan(c), 1, 2)).astype(np.int8)
+    out = np.where(level == 0, v, np.where(level == 1, c, g))
+    return (out, level) if return_level else out
 
 
 def diurnal_ffill(x: np.ndarray, prof: np.ndarray, sid: np.ndarray) -> np.ndarray:
@@ -119,7 +128,7 @@ def main() -> None:
     pos = df.groupby("StationId").cumcount().to_numpy()
     print(f"loaded {len(df):,} rows")
 
-    st_prof, ct_prof = profiles(df, POLL)
+    profs = profiles(df, POLL)
     F = {}
 
     # --- target (never imputed) -------------------------------------------------------
@@ -132,7 +141,7 @@ def main() -> None:
     for c in POLL:
         x = df[c].to_numpy(dtype=float)
         F[f"miss_{safe(c)}"] = np.isnan(x).astype(np.int8)
-        prof = lookup(df, st_prof, ct_prof, c, df.month, df.hour)
+        prof = lookup(df, profs, c, df.month, df.hour)
         filled[c] = diurnal_ffill(x, prof, sid)
         F[safe(c)] = filled[c]
     for c in ["PM2.5", "PM10", "NO", "NOx", "SO2"]:
@@ -181,7 +190,8 @@ def main() -> None:
 
     # --- station context (training-only profile at the target hour) ---------------------
     F["lat"], F["lon"] = df.lat.to_numpy(), df.lon.to_numpy()
-    F["station_profile_PM25"] = lookup(df, st_prof, ct_prof, "PM2.5", target_time.dt.month, target_time.dt.hour)
+    F["station_profile_PM25"], F["profile_level"] = lookup(df, profs, "PM2.5", target_time.dt.month,
+                                                           target_time.dt.hour, return_level=True)
 
     # --- fires -------------------------------------------------------------------------
     F.update(fire_features(df))
