@@ -104,7 +104,7 @@ for bars in (b1, b2):
                                     ha='center', va='bottom' if v >= 0 else 'top', fontsize=8, color=INK)
 ax.axhline(0, color=INK2, lw=1); ax.set_xticks(x, models, fontsize=9); ax.grid(axis='x', visible=False)
 ax.set_ylabel('change in test RMSE vs all 110 features'); ax.legend(fontsize=8, loc='upper left')
-ax.set_title('32 selected features match all 110 for the ensembles; PCA costs up to 3 µg/m³ (above zero = worse)')
+ax.set_title('32 selected features match all 110 for the ensembles;\\nPCA costs up to 3 µg/m³ (above zero = worse)', fontsize=10)
 plt.tight_layout(); plt.savefig(FIG/'all_selected_pca.png', dpi=150); plt.show()""")
 
 md("## 5. Findings\n\n_(Written after the run.)_")

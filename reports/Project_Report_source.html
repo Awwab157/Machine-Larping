@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Predicting Air Quality: 24-hour PM2.5 forecasting for Indian cities</title>
+<style>
+@page { size: A4; margin: 11mm 12mm 12mm 12mm;
+  @bottom-center { content: "Predicting Air Quality  ·  page " counter(page) " of " counter(pages); font: 7pt "Segoe UI", sans-serif; color: #777; } }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: "Segoe UI", Calibri, Arial, sans-serif; font-size: 8.6pt; line-height: 1.33; color: #1b1b1b; margin: 0; }
+h1 { font-family: Georgia, "Times New Roman", serif; font-size: 17pt; margin: 0 0 2pt; color: #12324f; line-height: 1.15; }
+.sub { font-size: 9.5pt; color: #444; margin: 0 0 5pt; }
+.team { border-top: 1.5pt solid #12324f; border-bottom: 0.6pt solid #b8c4cf; padding: 4pt 0; margin-bottom: 6pt; font-size: 8.4pt; }
+.team table { width: 100%; border: none; margin: 0; }
+.team td { border: none; padding: 0 4pt 0 0; font-size: 8.4pt; background: none; }
+.team b { color: #12324f; }
+h2 { font-family: Georgia, "Times New Roman", serif; font-size: 11.2pt; color: #12324f; margin: 8pt 0 2.5pt; padding-bottom: 1.5pt; border-bottom: 0.6pt solid #b8c4cf; break-after: avoid; }
+h3 { font-size: 9pt; color: #12324f; margin: 5pt 0 1.5pt; break-after: avoid; }
+p { margin: 0 0 3.5pt; }
+ul { margin: 0 0 3.5pt; padding-left: 13pt; }
+li { margin: 0 0 1pt; }
+b, strong { color: #111; }
+code { font-family: Consolas, monospace; font-size: 7.8pt; background: #f1f3f5; padding: 0 2pt; border-radius: 2pt; }
+table { border-collapse: collapse; width: 100%; margin: 2pt 0 4pt; font-size: 7.7pt; line-height: 1.25; break-inside: avoid; }
+th, td { border: 0.5pt solid #c9d2da; padding: 1.6pt 3.5pt; vertical-align: top; text-align: left; }
+th { background: #e8eef4; color: #12324f; font-weight: 600; }
+td.n, th.n { text-align: right; white-space: nowrap; }
+tr.base td { color: #555; background: #f6f6f6; }
+tr.best td { background: #eef6ee; }
+.cap { font-size: 7.4pt; color: #555; margin: -1pt 0 4pt; }
+.figrow { display: flex; gap: 8pt; margin: 3pt 0 5pt; break-inside: avoid; align-items: flex-start; }
+.figrow figure { margin: 0; flex: 1 1 0; }
+figure { margin: 3pt 0 5pt; break-inside: avoid; }
+figure img { width: 100%; display: block; border: 0.4pt solid #dde3e8; }
+figcaption { font-size: 7.3pt; color: #555; margin-top: 1.5pt; line-height: 1.25; }
+.lead { font-weight: 600; color: #12324f; }
+.box { background: #f3f6f9; border-left: 2.5pt solid #12324f; padding: 3pt 6pt; margin: 3pt 0 5pt; }
+.two { display: flex; gap: 10pt; }
+.two > div { flex: 1 1 0; }
+.small td, .small th { font-size: 7.2pt; padding: 1.2pt 3pt; }
+.repo { margin-top: 8pt; padding: 6pt 8pt; border: 1pt solid #12324f; border-radius: 3pt; background: #f3f6f9; font-size: 9pt; break-inside: avoid; }
+.repo a { color: #0b4f8a; font-weight: 600; }
+.pb { break-before: page; }
+.keep { break-inside: avoid; }
+.nw1 td:first-child, .nw3 td:nth-child(3), .nw2 td:nth-child(2) { white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<h1>Predicting Air Quality: 24-hour PM2.5 forecasting for Indian cities</h1>
+<p class="sub">Project report · Machine Learning course project · November 2026</p>
+<div class="team"><table><tr>
+<td><b>Team:</b></td>
+<td>1) Awwab Ghole (BT2024033)</td><td>2) Avi Mathur (BT2024026)</td><td>3) Muzhaib Manzoor (BT2024129)</td><td>4) Tanmay Dixit (BT2024016)</td>
+</tr></table></div>
+
+<h2>Abstract</h2>
+<p><span class="lead">All five tree-based models beat the persistence baseline on RMSE for 24-hour-ahead PM2.5 forecasts; the best, Random Forest, cuts test-year RMSE from 58.5 to 50.1 µg/m³ (−14%).</span>
+We forecast hourly PM2.5 at CPCB monitoring stations 24 hours ahead, and flag hours that will be "Poor or worse" (above 90 µg/m³), so that a pollution control board can warn the public a day early.
+<b>Data:</b> CPCB hourly data (2015–2020) merged with ERA5 weather reanalysis, NASA FIRMS fire detections and an Indian holiday, festival and lockdown calendar: 1.93 million station-hours and 110 features, every one available when the forecast is made.
+<b>Protocol:</b> models train on a stratified 2.5 lakh-row sample of 2015–2018, are tuned on January–June 2019, and are tested once on July 2019 – June 2020 (579,693 hours at 74 known stations, plus 189,675 hours at 33 stations with no training history).</p>
+<table>
+<tr><th>Model (test year, known stations)</th><th class="n">RMSE µg/m³</th><th class="n">MAE µg/m³</th><th class="n">R²</th><th class="n">PR-AUC, Poor or worse</th></tr>
+<tr class="best"><td>Random Forest</td><td class="n">50.1</td><td class="n">27.6</td><td class="n">0.65</td><td class="n">0.880</td></tr>
+<tr><td>XGBoost (chosen on validation)</td><td class="n">51.2</td><td class="n">28.1</td><td class="n">0.63</td><td class="n">0.880</td></tr>
+<tr><td>HistGradientBoosting</td><td class="n">51.9</td><td class="n">28.7</td><td class="n">0.62</td><td class="n">0.879</td></tr>
+<tr><td>Decision Tree</td><td class="n">54.0</td><td class="n">31.0</td><td class="n">0.59</td><td class="n">0.843</td></tr>
+<tr><td>AdaBoost</td><td class="n">54.3</td><td class="n">34.4</td><td class="n">0.59</td><td class="n">0.866</td></tr>
+<tr class="base"><td>Persistence baseline</td><td class="n">58.5</td><td class="n">29.8</td><td class="n">0.52</td><td class="n">0.828</td></tr>
+<tr class="base"><td>Seasonal baseline</td><td class="n">64.7</td><td class="n">38.7</td><td class="n">0.41</td><td class="n">0.768</td></tr>
+</table>
+<p>R² is on hourly values; scored as daily means per station, the same XGBoost forecasts reach R² 0.77 (§8.5). The models earn their skill on hours when pollution changes sharply, exactly the hours an early warning is for, but still under-forecast the most severe episodes (Diwali night) by more than 100 µg/m³. Retrained without a city, the model still beats persistence there (RMSE 54.2 vs 58.5). Forecasts are served live in a Streamlit app with a station forecast, an all-India warning map, what-if scenarios and a per-forecast SHAP explanation.</p>
+
+<h2>1. Problem and prediction task</h2>
+<p><b>Task.</b> Forecast hourly PM2.5 at a station 24 hours ahead and warn when it will exceed 90 µg/m³. A warning issued the same day is too late to plan school closures, traffic curbs or outreach to vulnerable people.</p>
+<ul>
+<li><b>Target (D4).</b> Regression: PM2.5 at <i>t</i> + 24 h (µg/m³). Classification: "Poor or worse", PM2.5 &gt; 90, the CPCB breakpoint between Moderate and Poor. The class is predicted both ways (framing 3 of the brief): <b>derived</b>, by thresholding the regression forecast at 90, and <b>direct</b>, by a classifier trained on the label.</li>
+<li><b>Why PM2.5, not AQI.</b> AQI is a deterministic function of all pollutant sub-indices averaged over 24 h; its lag-1 h autocorrelation is 0.996, so persistence wins by construction and any same-time pollutant reading leaks part of the answer.</li>
+<li><b>Why 24 h (D5).</b> Persistence R² falls from 0.87 at 1 h to 0.44 at 24 h: a 1 h forecast is nearly trivial and too late to act on; at 24 h the model must learn something and the lead time is useful.</li>
+<li><b>Information set.</b> Every feature is known at forecast time <i>t</i>. Readings up to and including <i>t</i> are lags relative to the target. Weather is taken at <i>t</i>, never at <i>t</i> + 24 (D6); ERA5 weather at <i>t</i> + 24 is used only in an ablation, as the upper bound of a perfect weather forecast.</li>
+</ul>
+
+<h2>2. Data sources and integration</h2>
+<p class="lead">Five public sources are merged into one table of 1,931,503 station-hours; each row is a station and forecast time with a valid target.</p>
+<table>
+<tr><th>Source</th><th>Provider</th><th>What it adds</th><th>Licence</th></tr>
+<tr><td>Air Quality Data in India 2015–2020 (<code>station_hour.csv</code>)</td><td>CPCB CAAQMS, compiled on Kaggle</td><td>2,589,083 hourly rows, 110 stations, 26 cities: PM2.5, PM10, NO, NO2, NOx, NH3, CO, SO2, O3, Benzene, Toluene, Xylene, AQI</td><td>CC0-1.0</td></tr>
+<tr><td>ERA5 hourly reanalysis</td><td>ECMWF / Copernicus C3S via Open-Meteo</td><td>12 weather variables incl. boundary-layer height (BLH), wind, rain, humidity, temperature</td><td>Copernicus; CC BY 4.0</td></tr>
+<tr><td>MODIS C6.1 active fires</td><td>NASA FIRMS</td><td>68k–91k detections a year over India, with fire radiative power (FRP)</td><td>NASA open data</td></tr>
+<tr><td>Holiday, festival, lockdown calendar</td><td><code>holidays</code> package; MHA orders</td><td>National holidays, Diwali dates, COVID-19 lockdown phases</td><td>MIT; public</td></tr>
+<tr><td>Station coordinates</td><td>OpenStreetMap Nominatim</td><td>Latitude/longitude per station</td><td>ODbL</td></tr>
+</table>
+<div class="two">
+<div><p><b>Spatial alignment.</b> CPCB lists no coordinates, so localities were geocoded and accepted only within 40 km of the city centre (84 placed individually, 26 at the city centre). Each station takes its nearest 0.25° ERA5 cell (~28 km; 110 stations in 36 cells). Fires with confidence ≥ 30 are counted within 100 km and 300 km (haversine); an upwind feature weights each fire by the cosine between wind direction and the fire's bearing.</p></div>
+<div><p><b>Temporal alignment.</b> CPCB times are IST (UTC+5:30), so each hour sits at :30 past a UTC hour. Strict weather uses the latest ERA5 hour <i>at or before t</i>; averaging the two neighbouring hours would use an hour 30 min after <i>t</i>, a subtle leak we found and removed. Fires use the window (<i>t</i> − 27 h, <i>t</i> − 3 h], allowing for FIRMS publication delay. Calendar features are taken at the target time (dates are known in advance).</p></div>
+</div>
+<p><b>Caveats.</b> CPCB missingness is heavy and not random (Xylene 80%, NH3 48%, PM10 43%, PM2.5 25%); coverage grows from 177k rows in 2015 to 777k in 2019. ERA5 is effectively observed weather, hence the strict rule. MODIS misses small and cloud-covered fires, so counts are an index of fire activity, not emissions. Regional festivals are not included.</p>
+
+<h2>3. Exploratory data analysis</h2>
+<p class="lead">The EDA shaped five decisions: the target, the horizon, the cleaning rules, the imputation limit and the split (<code>notebooks/02_eda.ipynb</code>).</p>
+<div class="two">
+<div><ul>
+<li><b>Structure.</b> 2,589,083 station-hours, 110 stations, 26 cities, 2015-01-01 to 2020-07-01, hourly. The grid is complete with no duplicates; gaps are empty values. 25 stations in 2015; 52 joined in 2018–2019. Delhi holds 42% of rows (38 stations).</li>
+<li><b>Faulty readings.</b> Instrument ceilings (PM at exactly 1000, NO/NOx 500, SO2 200); CO stuck at 0.0 for 146,805 h (runs up to 2,513 h); 2,978 h of CO &gt; 50 mg/m³ and 2,562 h of O3 &gt; 500 µg/m³; PM2.5 &gt; PM10 in 0.63% of rows; 618 isolated PM2.5 spikes.</li>
+<li><b>Missingness is not random.</b> PM2.5 is 25% missing, worst in the monsoon (~30%), lowest in November (18%). It is missing in 13% of the cleanest PM10 decile but 3% of the dirtiest, so dropping rows would over-represent polluted periods. 74% of missing hours are in outages longer than 7 days; gaps ≤ 6 h hold only 6%.</li>
+</ul></div>
+<div><ul>
+<li><b>Temporal patterns.</b> Delhi and Lucknow are 3–4× dirtier in Nov–Jan than Jul–Aug; southern and coastal cities stay low. PM2.5 peaks at night and morning (shallow boundary layer) and dips in the afternoon. Diwali spikes every year; the COVID-19 lockdown cut Delhi PM2.5 by ~40–50% vs 2019.</li>
+<li><b>Spatial dependence.</b> Daily PM2.5 at stations in the same city correlates at a median 0.91, against 0.52 between cities: a random row split would leak.</li>
+<li><b>Target.</b> Right-skewed (skewness 3.3). Persistence R²: 0.87 at 1 h, 0.25 at 12 h, 0.44 at 24 h (the daily cycle repeats).</li>
+<li><b>Class balance.</b> Poor or worse = 33% of training hours, 30% of validation, 23% of test (known stations): a minority class, so we report precision, recall, F1 and PR-AUC, not accuracy.</li>
+</ul></div>
+</div>
+<div class="figrow">
+<figure style="flex:1.85"><img src="file:///D:/ML%20Project/reports/figures/eda/05_seasonal_by_city.png"><figcaption><b>Figure 1.</b> Monthly mean PM2.5, 2015–2020: north Indian cities are 3–4× dirtier in winter.</figcaption></figure>
+<figure style="flex:3.3"><img src="file:///D:/ML%20Project/reports/figures/eda/03_spike_vs_episode.png"><figcaption><b>Figure 2.</b> Left: repeated one-hour jumps to ~1000 at a Delhi station, a fault the spike rule removes. Right: Diwali 2018 at Anand Vihar rises and decays over many hours, so it is kept.</figcaption></figure>
+</div>
+
+<h2>4. Cleaning, sensor faults and missing values</h2>
+<p class="lead">Faults are set to missing by explicit rules, ceiling values are kept and flagged, and only short gaps are filled, causally (<code>src/data/clean.py</code>, <code>notebooks/03_cleaning.ipynb</code>).</p>
+<table>
+<tr><th>Fault rule (D7)</th><th>What it catches</th><th>Values set to missing</th></tr>
+<tr><td>Implausible</td><td>CO &gt; 50 mg/m³, O3 &gt; 500 µg/m³</td><td>2,978 CO; 2,562 O3</td></tr>
+<tr><td>Physical order</td><td>PM10 wherever PM2.5 &gt; PM10</td><td>8,651 PM10</td></tr>
+<tr><td>Flat line</td><td>Same value repeated ≥ 24 h (dead/stuck sensor)</td><td>151,866 CO; 126,113 NOx; 315,013 Benzene; 262,026 Toluene; 3,823 PM2.5</td></tr>
+<tr><td>Isolated spike</td><td>PM &gt; 3× both neighbours and &gt; 100 above them</td><td>618 PM2.5; 230 PM10</td></tr>
+<tr><td>Instrument ceiling</td><td>PM at 1000, NO/NOx 500, SO2 200</td><td>None: 649 PM2.5 and 431 PM10 values kept, flagged in <code>censored_*</code></td></tr>
+</table>
+<p>A real Diwali peak rises and decays over hours, so the spike rule (both neighbours far lower) leaves it alone; ceiling values are real extreme pollution, so deleting them would erase the worst episodes. Xylene is dropped (D8): 80% missing, never reported by 79 of 110 stations.</p>
+<div class="two">
+<div style="flex:0.9">
+<table>
+<tr><th>Gap</th><th class="n">Forward fill</th><th class="n">Diurnal-adj. ffill</th><th class="n">Linear interp.</th><th class="n">Seasonal profile</th></tr>
+<tr><td>1 h</td><td class="n">100</td><td class="n">97</td><td class="n">66</td><td class="n">235</td></tr>
+<tr><td>3 h</td><td class="n">100</td><td class="n">92</td><td class="n">66</td><td class="n">160</td></tr>
+<tr><td>6 h</td><td class="n">100</td><td class="n">88</td><td class="n">70</td><td class="n">124</td></tr>
+</table>
+<p class="cap">Imputation experiment: 40,000 known blocks hidden per pollutant and gap length; MAE as % of forward fill, mean of 7 pollutants (lower is better).</p>
+</div>
+<div style="flex:1.1"><ul>
+<li><b>Linear interpolation</b> is most accurate but <b>not causal</b>: filling a gap still open at <i>t</i> needs readings from after <i>t</i>.</li>
+<li><b>Diurnal-adjusted forward fill</b> (chosen, D11) is causal and beats forward fill by 3–12%: it carries forward the last reading's deviation from the station × month × hour profile (training years only).</li>
+<li><b>Fill limit (D11a).</b> Gap length is unknown at <i>t</i>, so "fill gaps ≤ 6 h" would leak; instead the first 6 h of any gap are filled (47.7% of missing-at-<i>t</i> rows).</li>
+<li><code>miss_*</code> flags for 11 pollutants keep missingness as information. HistGB and XGBoost take remaining NaNs natively; DT, RF and AdaBoost get training medians. The target is never imputed.</li>
+</ul></div>
+</div>
+
+<div class="keep"><h2>5. Feature engineering and leakage audit</h2>
+<p class="lead">110 features in 9 groups, every one available at forecast time <i>t</i>; automated tests (13 + 8 checks, all passing) recompute each from raw data.</p>
+<table>
+<tr><th>Group</th><th class="n">#</th><th>Examples</th></tr>
+<tr><td>PM2.5 history</td><td class="n">22</td><td>lags 1, 2, 3, 6, 12, 24, 48, 168 h; change over 3 h and 24 h; rolling mean, std and max over 6, 24, 72, 168 h</td></tr>
+<tr><td>Other pollutant history</td><td class="n">19</td><td>PM10, NO2, CO, O3 lags of 1, 3, 6, 24 h; 24 h means of PM10, NO2, CO</td></tr>
+<tr><td>Weather at <i>t</i></td><td class="n">17</td><td>temperature, humidity, dew point, pressure, rain, wind speed, gusts, u/v wind, cloud, radiation, BLH, evapotranspiration; 24 h mean BLH and wind, 24 h rain, 24 h temperature change</td></tr>
+<tr><td>Missing / censor flags</td><td class="n">16</td><td><code>miss_*</code> for 11 pollutants; <code>censored_*</code> for 5</td></tr>
+<tr><td>Current pollutants</td><td class="n">11</td><td>the 11 pollutants at <i>t</i>, after the causal fill</td></tr>
+<tr><td>Calendar (target time)</td><td class="n">11</td><td>hour, day of week, day of year (sin/cos); month; weekend; holiday; days to Diwali; COVID stringency</td></tr>
+<tr><td>Fires</td><td class="n">7</td><td>counts within 100/300 km and FRP within 300 km over 24 h and 72 h; upwind-weighted count</td></tr>
+<tr><td>Location &amp; profile</td><td class="n">4</td><td>lat, lon, station's typical PM2.5 for that month and hour, fallback level used</td></tr>
+<tr><td>City neighbours</td><td class="n">3</td><td>mean PM2.5 of the city's other stations at <i>t</i>, its 24 h mean, stations reporting</td></tr>
+</table>
+</div><p>16 further <code>fc_</code> features (ERA5 weather at <i>t</i> + 24) exist for the perfect-forecast ablation only and are excluded from every main model.</p>
+<h3>Leakage audit</h3>
+<table class="small">
+<tr><th>#</th><th>Feature group / step</th><th>Leakage risk</th><th>Control</th><th>Verified by</th></tr>
+<tr><td>1</td><td>Target <code>y_pm25_t24</code></td><td>Imputed or smoothed labels</td><td>Raw cleaned PM2.5 at <i>t</i>+24, never imputed; missing targets dropped</td><td>test: target = raw PM2.5 at <i>t</i>+24</td></tr>
+<tr><td>2</td><td>AQI, AQI_Bucket</td><td>Computed from same-time pollutants</td><td>Excluded</td><td>test: AQI not in features</td></tr>
+<tr><td>3</td><td>Current pollutants, gap fill</td><td>Interpolation uses values after a gap</td><td>Causal diurnal-adjusted ffill, ≤ 6 h</td><td>tests: fill recomputed from past; limit respected</td></tr>
+<tr><td>4</td><td>Lags, changes, rolling stats</td><td>Off-by-one shift; centred window</td><td>Shift k ≥ 1 per station; trailing windows end at <i>t</i></td><td>tests: lag-24 = value 24 h earlier; rolling uses <i>t</i>−23..<i>t</i></td></tr>
+<tr><td>5</td><td>Station / city / all-India profile</td><td>Medians over all years include test</td><td>Training years only (D19 fallback)</td><td>test: profile = training median</td></tr>
+<tr><td>6</td><td>City neighbour PM2.5</td><td>Neighbours' future values</td><td>Other stations at <i>t</i>; trailing 24 h mean</td><td>by construction</td></tr>
+<tr><td>7</td><td>Weather (strict)</td><td>Averaging into the hour 30 min after <i>t</i></td><td>Latest ERA5 hour ≤ <i>t</i>; 24 h aggregates end there</td><td>weather tests: alignment, no future hour</td></tr>
+<tr><td>8</td><td>Weather at <i>t</i>+24 (<code>fc_</code>)</td><td>Future weather</td><td>Ablation only</td><td>feature list excludes <code>fc_</code></td></tr>
+<tr><td>9</td><td>Fires</td><td>Same-day publication delay</td><td>Window (<i>t</i>−27 h, <i>t</i>−3 h]</td><td>test: no detections in last 3 h</td></tr>
+<tr><td>10</td><td>Calendar at <i>t</i>+24</td><td>None: dates known in advance</td><td>Used deliberately</td><td>—</td></tr>
+<tr><td>11</td><td>COVID stringency at <i>t</i>+24</td><td>Lockdown levels announced in advance</td><td>Kept; documented assumption</td><td>—</td></tr>
+<tr><td>12</td><td>Train / val / test split</td><td>Target falling in the next split</td><td>Chronological split, 24 h buffer</td><td>tests: target times inside each split</td></tr>
+<tr><td>13</td><td>Sampling</td><td>Sampling across years</td><td>Stratified sample, training rows only</td><td><code>make_sample.py</code></td></tr>
+<tr><td>14</td><td>Imputer, scaler, PCA</td><td>Fitted on all rows</td><td>Fitted on training sample only</td><td><code>benchmark.py</code></td></tr>
+<tr><td>15</td><td>Model selection</td><td>Tuning on test</td><td>Random search on validation; test used once</td><td><code>benchmark.py</code></td></tr>
+<tr><td>16</td><td>Any hidden leak</td><td>A feature encoding the target</td><td>No feature may correlate &gt; 0.95 with target (max 0.72)</td><td>test</td></tr>
+<tr><td>17</td><td>New stations</td><td>Unknown identity and profile</td><td>Reported separately; profile falls back to city / all-India</td><td><code>known_station</code> flag</td></tr>
+</table>
+
+<h2>6. Validation design, sampling and baselines</h2>
+<div class="two">
+<div style="flex:1.05">
+<table class="nw2">
+<tr><th>Split (D12)</th><th>Target period</th><th class="n">Rows</th><th>Use</th></tr>
+<tr><td>Train</td><td>2015-01-01 – 2018-12-31</td><td class="n">250,298 sample</td><td>fitting</td></tr>
+<tr><td>Validation</td><td>2019-01-01 – 2019-06-30</td><td class="n">309,300 (all)</td><td>tuning, model choice</td></tr>
+<tr><td>Test</td><td>2019-07-01 – 2020-06-30</td><td class="n">769,368 (all)</td><td>reported once</td></tr>
+</table>
+<p>A row is kept only if <i>t</i> + 24 falls in the same split as <i>t</i> (24 h buffer). The test year covers every season once: the 2019 stubble season, Diwali 2019, winter and the 2020 lockdown.</p>
+</div>
+<div style="flex:1"><ul>
+<li><b>Known vs new stations (D13, D15).</b> The main task covers the 74 stations with training history (579,693 test hours); 33 stations that started in 2019–2020 (189,675 h) are reported separately. Leave-one-city-out (§9) tests transfer to unseen cities.</li>
+<li><b>Sampling (D3, D14).</b> Cleaning and features run on all 2.59M rows (lags need continuous series). A stratified sample of 250,298 training rows (29.3%) by station × year × month, ≥ 500 rows per station, keeps every station, season and year: target mean 93.28 vs 93.39, Poor share 33.0% vs 33.1%. Validation and test are never sampled.</li>
+<li><b>Baselines.</b> Persistence (forecast for <i>t</i> + 24 = PM2.5 at <i>t</i>) and seasonal (station's training median for the target month and hour).</li>
+<li><b>Metrics.</b> MAE, RMSE, R², bias, MAE on the top 5% and 1%; precision, recall, F1, PR-AUC.</li>
+</ul></div>
+</div>
+
+<h2>7. Models and tuning</h2>
+<table class="nw3">
+<tr><th>Model</th><th>Family</th><th>Missing values</th><th>Chosen hyperparameters (validation RMSE)</th></tr>
+<tr><td>Decision Tree</td><td>single tree</td><td>training medians</td><td>depth 7, min leaf 200, 50% of features per split (54.41)</td></tr>
+<tr><td>Random Forest</td><td>bagging</td><td>training medians</td><td>150 trees, depth 25, min leaf 10, √p features, 50% bootstrap rows (51.53)</td></tr>
+<tr><td>AdaBoost</td><td>boosting (reweighting)</td><td>training medians</td><td>50 trees of depth 8, learning rate 0.1, linear loss (55.82)</td></tr>
+<tr><td>HistGradientBoosting</td><td>boosting (gradient)</td><td>native</td><td>800 iterations, learning rate 0.03, 15 leaves, min leaf 50, L2 1.0 (51.06)</td></tr>
+<tr><td>XGBoost</td><td>boosting (regularised gradient)</td><td>native</td><td>400 trees, learning rate 0.03, depth 8, 50% columns per tree, min child weight 10 (50.98)</td></tr>
+</table>
+<ul>
+<li><b>Prescribed boosting types (D10, D16):</b> AdaBoost, gradient boosting and XGBoost. Gradient boosting uses sklearn's HistGradientBoosting: the same algorithm on binned features, native missing values, seconds per fit instead of 10–30 min, which made proper tuning affordable.</li>
+<li><b>Tuning (D18).</b> 15 random configurations per model scored on validation RMSE (search on a 1-lakh subsample; AdaBoost on 30k, as it trains sequentially on one core, D18a); the best is refitted on all 250,298 rows. Direct classifiers reuse the same hyperparameters. The test set is scored once, after every choice.</li>
+<li><b>PCA variant.</b> StandardScaler + PCA fitted on the median-imputed training sample; 95% of variance keeps <b>60 of 110 components</b>; each model is refitted on them with its tuned hyperparameters.</li>
+<li><b>A bug the benchmark caught (D19).</b> XGBoost first scored validation RMSE 60 (vs 51.4 for HistGB) and RMSE 123 with +84 bias on new stations. The station-profile feature was never missing in training but missing for station-months and cities without history (3% of known-station validation rows, ~45% of new-station rows); XGBoost sends unseen missing values down a fixed default branch, here the high side. The fix: a station → city → all-India fallback from training years only, plus a level flag. After a full rerun XGBoost has the best validation RMSE (50.98) and new-station RMSE 31.3.</li>
+</ul>
+
+<h2>8. Benchmark results</h2>
+<p class="lead">Every model beats persistence on RMSE at known stations; the ensembles by 11–14%. The direct classifiers give the best alerts.</p>
+<h3>8.1 Regression (µg/m³)</h3>
+<table>
+<tr><th>Model</th><th class="n">Validation RMSE</th><th class="n">Test RMSE, known</th><th class="n">Test RMSE, new stations</th><th class="n">Bias, known</th><th class="n">MAE top 5%</th><th class="n">MAE top 1%</th></tr>
+<tr class="best"><td>Random Forest</td><td class="n">51.53</td><td class="n">50.09</td><td class="n">29.08</td><td class="n">+5.2</td><td class="n">118.1</td><td class="n">265.8</td></tr>
+<tr><td>XGBoost (chosen)</td><td class="n">50.98</td><td class="n">51.16</td><td class="n">31.31</td><td class="n">+5.1</td><td class="n">121.9</td><td class="n">273.0</td></tr>
+<tr><td>HistGradientBoosting</td><td class="n">51.06</td><td class="n">51.86</td><td class="n">32.81</td><td class="n">+4.9</td><td class="n">127.1</td><td class="n">280.5</td></tr>
+<tr><td>Decision Tree</td><td class="n">54.41</td><td class="n">54.01</td><td class="n">35.35</td><td class="n">+9.2</td><td class="n">119.3</td><td class="n">258.9</td></tr>
+<tr><td>AdaBoost</td><td class="n">55.82</td><td class="n">54.34</td><td class="n">36.14</td><td class="n">+17.1</td><td class="n">109.2</td><td class="n">252.7</td></tr>
+<tr class="base"><td>Persistence</td><td class="n">63.81</td><td class="n">58.54</td><td class="n">32.98</td><td class="n">+0.3</td><td class="n">124.0</td><td class="n">230.2</td></tr>
+<tr class="base"><td>Seasonal</td><td class="n">61.74</td><td class="n">64.67</td><td class="n">48.60</td><td class="n">+10.8</td><td class="n">155.8</td><td class="n">330.9</td></tr>
+</table>
+<p class="cap">Top 5% of test hours at known stations are above 239 µg/m³; top 1% above 418.</p>
+<div class="figrow">
+<figure style="flex:2.37"><img src="file:///D:/ML%20Project/reports/figures/modelling/rmse_by_eval_set.png"><figcaption><b>Figure 3.</b> RMSE on validation, test (known stations) and test (new stations); persistence in grey.</figcaption></figure>
+<figure style="flex:1.44"><img src="file:///D:/ML%20Project/reports/figures/modelling/pr_curves.png"><figcaption><b>Figure 4.</b> Precision–recall curves, "Poor or worse" tomorrow; flat line = 23% base rate.</figcaption></figure>
+</div>
+<ul>
+<li><b>Selection used validation only.</b> XGBoost has the lowest validation RMSE and is the chosen model for the app and analyses. RF is ~1 µg/m³ ahead on test, a gap smaller than the validation-to-test shift; re-choosing on test would leak.</li>
+<li><b>Seasonal loses to persistence:</b> at 24 h today's level carries more information than the long-term average.</li>
+<li><b>Extremes are the weak spot.</b> On the top 1% persistence has the lowest MAE; ensembles average over many examples, pulling forecasts toward the mean. AdaBoost is best on the top 5% but has the largest bias (+17).</li>
+<li><b>New stations</b> are mostly in cleaner Mumbai and Kolkata (mean 44.5 vs 72.6), so errors are lower; only RF and XGBoost clearly beat persistence there.</li>
+</ul>
+<h3>8.2 Classification: "Poor or worse" tomorrow (base rate 23.3%)</h3>
+<table>
+<tr><th>Model</th><th>Derived (forecast &gt; 90): precision / recall / F1</th><th>Direct classifier (p &gt; 0.5): precision / recall / F1</th><th class="n">PR-AUC, direct</th></tr>
+<tr class="best"><td>Random Forest</td><td>0.744 / 0.860 / 0.798</td><td>0.794 / 0.811 / 0.802</td><td class="n">0.880</td></tr>
+<tr><td>XGBoost</td><td>0.736 / 0.857 / 0.792</td><td>0.775 / 0.824 / 0.799</td><td class="n">0.880</td></tr>
+<tr><td>HistGradientBoosting</td><td>0.727 / 0.858 / 0.787</td><td>0.777 / 0.821 / 0.798</td><td class="n">0.879</td></tr>
+<tr><td>AdaBoost</td><td>0.677 / 0.881 / 0.766</td><td>0.766 / 0.829 / 0.796</td><td class="n">0.866</td></tr>
+<tr><td>Decision Tree</td><td>0.664 / 0.876 / 0.755</td><td>0.756 / 0.809 / 0.782</td><td class="n">0.843</td></tr>
+<tr class="base"><td>Persistence</td><td>0.766 / 0.771 / 0.768</td><td>—</td><td class="n">0.828 (derived)</td></tr>
+</table>
+<p>Direct classifiers have higher F1 and PR-AUC; derived alerts have higher recall (0.86–0.88) but lower precision, because the regressors' positive bias pushes borderline hours over 90. A board that most wants to avoid missed warnings could keep the derived alert or lower the classifier threshold. Every ensemble's PR curve lies above persistence's across the whole range. <b>Two derived alerts do not beat persistence on F1:</b> the Decision Tree (0.755) and AdaBoost (0.766) against 0.768, because their positive bias costs precision. Their direct classifiers (0.782, 0.796) and every model's PR-AUC do beat persistence, so warnings should come from the direct classifier.</p>
+<div class="two">
+<div>
+<h3>8.3 PCA versus all features (test RMSE, known)</h3>
+<table>
+<tr><th>Model</th><th class="n">All 110</th><th class="n">60 PCA comps</th><th class="n">Change</th></tr>
+<tr><td>Random Forest</td><td class="n">50.09</td><td class="n">53.22</td><td class="n">+3.12</td></tr>
+<tr><td>XGBoost</td><td class="n">51.16</td><td class="n">52.34</td><td class="n">+1.19</td></tr>
+<tr><td>AdaBoost</td><td class="n">54.34</td><td class="n">55.10</td><td class="n">+0.75</td></tr>
+<tr><td>Decision Tree</td><td class="n">54.01</td><td class="n">54.15</td><td class="n">+0.14</td></tr>
+<tr><td>HistGradientBoosting</td><td class="n">51.86</td><td class="n">51.64</td><td class="n">−0.22</td></tr>
+</table>
+<p>PCA hurts trees: they split on one feature at a time, and a component mixes dozens; PCA keeps directions of largest <i>variance</i>, not of prediction; and it needs imputed inputs, so the boosters lose the information in missing values.</p>
+</div>
+<div>
+<h3>8.4 Cost</h3>
+<table>
+<tr><th>Model</th><th class="n">Refit, 2.5 lakh rows</th><th class="n">Predict / 1k rows</th><th class="n">Size</th></tr>
+<tr><td>Decision Tree</td><td class="n">9 s</td><td class="n">1.9 ms</td><td class="n">0.02 MB</td></tr>
+<tr><td>XGBoost</td><td class="n">29 s</td><td class="n">4.3 ms</td><td class="n">4.7 MB</td></tr>
+<tr><td>HistGradientBoosting</td><td class="n">29 s</td><td class="n">8.0 ms</td><td class="n">1.6 MB</td></tr>
+<tr><td>Random Forest</td><td class="n">35 s</td><td class="n">7.3 ms</td><td class="n">162 MB</td></tr>
+<tr><td>AdaBoost</td><td class="n">522 s</td><td class="n">5.4 ms</td><td class="n">1.6 MB</td></tr>
+</table>
+<p>XGBoost gives the best accuracy for its cost; RF is most accurate on test but 34× larger; AdaBoost is slowest (sequential, single core).</p>
+</div>
+</div>
+<h3>8.5 Why our R² is lower than many reported results</h3>
+<p>Our hourly R² of 0.63–0.65 reflects a strict task, not a weak model: re-scored under setups other projects commonly use, the same models reach 0.74–0.87 (<code>src/models/r2_context.py</code>).</p>
+<table>
+<tr><th>Setup</th><th class="n">R²</th><th>What changes</th></tr>
+<tr class="best"><td>Ours: hourly PM2.5, 24 h ahead, chronological test year (XGBoost / RF)</td><td class="n">0.632 / 0.647</td><td>the headline protocol</td></tr>
+<tr class="base"><td>Persistence baseline, same rows</td><td class="n">0.519</td><td>—</td></tr>
+<tr><td>Same XGBoost forecasts scored as daily means per station (23,646 station-days)</td><td class="n">0.773</td><td>averaging cancels hour-to-hour noise no model can predict a day ahead</td></tr>
+<tr><td>XGBoost retrained on a random 80/20 row split of 2015–2018</td><td class="n">0.737</td><td>neighbouring hours and same-city stations on both sides: leakage</td></tr>
+<tr><td>XGBoost given observed weather at <i>t</i> + 24 h</td><td class="n">0.665</td><td>future weather, a perfect forecast</td></tr>
+<tr><td>Persistence alone at a 1 h horizon</td><td class="n">0.870</td><td>a much easier task; no model needed</td></tr>
+<tr><td>Same XGBoost forecasts on log(1 + PM2.5), or Delhi only</td><td class="n">0.605 / 0.607</td><td>neither raises R²</td></tr>
+</table>
+<p>Daily means and shorter horizons are legitimate but easier tasks; random row splits and future weather presented as a forecast breach the brief. Predicting AQI from same-day readings reaches very high R² only because AQI is computed from them (target leakage). We keep hourly 24 h-ahead R² as the headline: it matches the early-warning use and is the hardest to inflate.</p>
+
+<h2>9. Spatial robustness: leave-one-city-out</h2>
+<div class="two keep">
+<div style="flex:1.25">
+<p class="lead">Retrained without a city, XGBoost still beats persistence there overall (RMSE 54.2 vs 58.5) but over-forecasts clean cities (<code>src/models/loco.py</code>).</p>
+<ul>
+<li><b>Method (D20).</b> XGBoost with its tuned hyperparameters is retrained 17 times, each time without one city, and scored on that city's test-year rows. The held-out city's profile is replaced by the all-India training profile, as a new city would get; its own live readings stay.</li>
+<li><b>Pooled RMSE over the 17 cities:</b> 51.2 with the city in training, 54.2 with it held out, 58.5 for persistence.</li>
+</ul>
+<ul>
+<li><b>Wins in 11 of 17 cities</b>, incl. Delhi (65.1 vs 70.0), Lucknow (57.4 vs 73.7), Chennai (46.7 vs 59.3).</li>
+<li><b>Clean cities lose:</b> Bengaluru, Hyderabad, Mumbai, Jaipur, Thiruvananthapuram and Amaravati are over-forecast by +17 to +22, because the all-India profile is dominated by far dirtier Delhi; the dirtiest cities are under-forecast (Delhi −11, Patna −10).</li>
+<li><b>Conclusion.</b> A station's own typical level is a key input; a new city needs a few months of local data. Hence the main task forecasts for known stations, the realistic setting for a pollution board.</li>
+</ul>
+</div>
+<figure style="flex:0.72; margin-top:2pt"><img src="file:///D:/ML%20Project/reports/figures/modelling/leave_one_city_out.png"><figcaption><b>Figure 5.</b> Test RMSE per city: persistence (grey), XGBoost with the city in training (filled) and held out (open).</figcaption></figure>
+</div>
+
+<h2>10. Analysis A: feature ablation, perfect-forecast weather, selection vs PCA</h2>
+<p class="lead">PM2.5 history and weather are the groups every model needs; a perfect weather forecast would add less than 5%; 32 selected features match all 110, while PCA does not (<code>src/models/ablation.py</code>, 60 refits; <code>notebooks/06_ablation.ipynb</code>).</p>
+<p><b>Method.</b> Each model keeps its tuned hyperparameters and is refitted on the same 2.5 lakh rows in 12 variants: all features, each of the 9 groups removed in turn, all + <code>fc_</code> weather at <i>t</i> + 24, and a selected subset; scored on validation and the test year (known stations). The all-features runs reproduce the benchmark exactly.</p>
+<div class="two">
+<div style="flex:1.05">
+<table>
+<tr><th>Group removed (Δ test RMSE)</th><th class="n">DT</th><th class="n">RF</th><th class="n">Ada</th><th class="n">HGB</th><th class="n">XGB</th></tr>
+<tr><td>PM2.5 history</td><td class="n">+1.32</td><td class="n">+1.30</td><td class="n">+1.53</td><td class="n">+0.45</td><td class="n">+0.72</td></tr>
+<tr><td>Weather at <i>t</i></td><td class="n">+0.36</td><td class="n">+0.48</td><td class="n">+0.43</td><td class="n">+0.92</td><td class="n">+1.24</td></tr>
+<tr><td>Current pollutants</td><td class="n">+2.07</td><td class="n">+0.31</td><td class="n">+0.88</td><td class="n">−0.08</td><td class="n">+0.21</td></tr>
+<tr><td>Missing / censor flags</td><td class="n">+0.70</td><td class="n">+0.05</td><td class="n">+0.32</td><td class="n">−0.06</td><td class="n">+0.18</td></tr>
+<tr><td>Fires</td><td class="n">−0.64</td><td class="n">+0.26</td><td class="n">−0.10</td><td class="n">+0.18</td><td class="n">+0.32</td></tr>
+<tr><td>City neighbours</td><td class="n">−0.99</td><td class="n">+0.08</td><td class="n">+0.28</td><td class="n">−0.01</td><td class="n">+0.17</td></tr>
+<tr><td>Other pollutant history</td><td class="n">+0.32</td><td class="n">−0.05</td><td class="n">−0.20</td><td class="n">−0.05</td><td class="n">−0.05</td></tr>
+<tr><td>Calendar</td><td class="n">−1.42</td><td class="n">+0.06</td><td class="n">+0.15</td><td class="n">+0.01</td><td class="n">+0.06</td></tr>
+<tr><td>Location &amp; profile</td><td class="n">−1.71</td><td class="n">−0.15</td><td class="n">−1.03</td><td class="n">−0.72</td><td class="n">−0.95</td></tr>
+</table>
+<p class="cap">µg/m³; positive = the group helped (removing it hurt).</p>
+</div>
+<figure style="flex:0.95"><img src="file:///D:/ML%20Project/reports/figures/ablation/ablation_heatmap.png"><figcaption><b>Figure 6.</b> The same values as a heatmap: red = removal hurt, blue = removal helped.</figcaption></figure>
+</div>
+<ul>
+<li><b>No group is indispensable:</b> for the ensembles the largest single loss is 1.5 µg/m³, because groups overlap (the PM2.5 level appears in current readings, lags, rolling statistics and the profile).</li>
+<li><b>PM2.5 history and weather help every model</b> on both test and validation; weather matters most to the gradient boosters, matching their 15% SHAP share. Fires, neighbours, flags, calendar and other pollutant histories add at most 0.3 for the ensembles.</li>
+<li><b>Removing location &amp; profile improves every model on test</b> although SHAP ranks the profile first (on validation: better for HGB/XGB by 0.8, worse for DT by 1.0). The profile is a fixed 2015–2018 median and the test year was cleaner (seasonal bias +10.8), so a stale "normal" level pulls forecasts up. <i>Importance is not necessity.</i> We did not act on this (acting on test results would leak); a profile from the latest 12 months is the next step.</li>
+<li><b>The Decision Tree is the noisy exception:</b> it improves when calendar, neighbours or profile are removed: high variance, which Random Forest's averaging removes.</li>
+<li><b>Perfect weather forecast.</b> Adding observed weather at <i>t</i> + 24 cuts test RMSE by 2.34 (XGB), 2.36 (HGB), 1.84 (RF), 0.96 (Ada): 1.8–4.6%; 2.9–4.9 on validation; DT gains 0.05. This is the upper bound of feeding numerical weather forecasts into the model; most remaining error comes from emissions, which no feature describes.</li>
+</ul>
+<div class="two keep">
+<div style="flex:1">
+<p><b>Feature selection.</b> A training-data correlation filter (|r| &gt; 0.95) dropped 5 near-duplicates (<code>PM25_lag2</code>, <code>PM25_lag3</code>, two FRP sums, solar radiation). Permutation importance (HistGB, 20,000 validation rows) kept the 32 features covering 95% of importance: 10 weather, 9 PM2.5 history, 4 calendar, 3 neighbours, 3 fires, 2 location &amp; profile, 1 current pollutant.</p>
+<table>
+<tr><th>Test RMSE</th><th class="n">All 110</th><th class="n">Selected 32</th><th class="n">PCA 60</th></tr>
+<tr><td>Random Forest</td><td class="n">50.09</td><td class="n">50.20</td><td class="n">53.22</td></tr>
+<tr><td>XGBoost</td><td class="n">51.16</td><td class="n">51.29</td><td class="n">52.34</td></tr>
+<tr><td>HistGradientBoosting</td><td class="n">51.86</td><td class="n">51.29</td><td class="n">51.64</td></tr>
+<tr><td>Decision Tree</td><td class="n">54.01</td><td class="n">55.00</td><td class="n">54.15</td></tr>
+<tr><td>AdaBoost</td><td class="n">54.34</td><td class="n">54.29</td><td class="n">55.10</td></tr>
+</table>
+<p>For the ensembles 32 features stay within 0.6 of all 110 while PCA costs up to 3.1. Selection beats PCA for four of five models because it keeps original, interpretable features that trees split on well: a deployed system could use 70% fewer inputs at essentially the same accuracy.</p>
+</div>
+<figure style="flex:1"><img src="file:///D:/ML%20Project/reports/figures/ablation/all_selected_pca.png"><figcaption><b>Figure 7.</b> Change in test RMSE against all 110 features (selected 32 vs PCA 60); above zero is worse.</figcaption></figure>
+</div>
+
+<div class="keep"><h2>11. Analysis E: error analysis</h2>
+<p class="lead">All five models fail in the same places: severe hours, the post-monsoon season, night-time and the Indo-Gangetic plain. That points to missing information, not to the choice of algorithm (test year, 74 known stations; <code>notebooks/05_error_analysis.ipynb</code>).</p>
+<div class="two">
+<div>
+<table class="nw1">
+<tr><th>Actual level (CPCB)</th><th class="n">Share</th><th class="n">Persist. bias</th><th class="n">Model bias (5)</th><th>Best MAE</th></tr>
+<tr><td>Good (≤ 30)</td><td class="n">33%</td><td class="n">+8.8</td><td class="n">+16.5 to +28.4</td><td>persistence 13.2</td></tr>
+<tr><td>Satisfactory (31–60)</td><td class="n">29%</td><td class="n">+3.8</td><td class="n">+10.8 to +22.1</td><td>RF 16.8</td></tr>
+<tr><td>Moderate (61–90)</td><td class="n">14%</td><td class="n">−0.4</td><td class="n">+7.0 to +18.7</td><td>XGB 25.6</td></tr>
+<tr><td>Poor (91–120)</td><td class="n">7%</td><td class="n">+2.3</td><td class="n">+11.1 to +25.6</td><td>HGB 35.8</td></tr>
+<tr><td>Very Poor (121–250)</td><td class="n">12%</td><td class="n">−5.6</td><td class="n">−3.5 to +11.4</td><td>RF 43.4</td></tr>
+<tr><td>Severe (&gt; 250)</td><td class="n">5%</td><td class="n">−70.6</td><td class="n">−103 to −127</td><td>AdaBoost 115.5</td></tr>
+</table>
+<p><b>Regression to the mean:</b> models over-forecast clean hours and under-forecast severe ones; squared-error training rewards hedging toward the middle when tomorrow is uncertain, and severe hours are rare in training.</p>
+</div>
+<div>
+<table>
+<tr><th>Change over next 24 h</th><th class="n">Share</th><th class="n">Persistence RMSE</th><th class="n">Model RMSE</th></tr>
+<tr><td>&lt; 10 µg/m³</td><td class="n">39%</td><td class="n">5.4</td><td class="n">17.4–28.1</td></tr>
+<tr><td>10–25</td><td class="n">28%</td><td class="n">17.1</td><td class="n">23.9–32.6</td></tr>
+<tr><td>25–50</td><td class="n">18%</td><td class="n">36.1</td><td class="n">37.3–43.2</td></tr>
+<tr><td>50–100</td><td class="n">10%</td><td class="n">70.7</td><td class="n">63.5–69.4</td></tr>
+<tr><td>&gt; 100</td><td class="n">6%</td><td class="n">217.3</td><td class="n">167.5–173.7</td></tr>
+</table>
+<p><b>Where models earn their skill:</b> when tomorrow resembles today persistence is nearly perfect; on the 16% of hours with large changes every model wins clearly, and those are exactly the hours an early warning exists for.</p>
+</div>
+</div>
+</div><ul>
+<li><b>Season and hour.</b> Post-monsoon (Oct–Nov) is hardest: RMSE 82–87, gain over persistence only 9%; November 2019 has the highest mean (147) and RMSE (103–109). The monsoon is easiest (RMSE ~26, 21% gain). Target hours 00:00–09:00 have RMSE 55–58 vs ~40 at 16:00–18:00: at night the boundary layer is shallow and pollution builds under inversions.</li>
+<li><b>City.</b> Errors concentrate in the Indo-Gangetic plain (Delhi 62.6, Gurugram 56.9, Lucknow 56.7, Patna 52.6) vs 15–30 in southern and coastal cities. The gain over persistence ranges from 2% (Amaravati) to 26% (Chennai): the model helps most where pollution swings day to day.</li>
+</ul>
+<table>
+<tr><th>Episode (target time)</th><th class="n">Hours</th><th class="n">Mean actual</th><th class="n">Persistence RMSE</th><th class="n">Best model RMSE</th><th class="n">Model bias</th></tr>
+<tr><td>Diwali 2019 (24 Oct – 3 Nov)</td><td class="n">18,105</td><td class="n">183.6</td><td class="n">142.8</td><td class="n">126.0 (AdaBoost)</td><td class="n">−24 to −43</td></tr>
+<tr><td>Stubble season 2019, north India (15 Oct – 30 Nov)</td><td class="n">48,364</td><td class="n">185.6</td><td class="n">127.5</td><td class="n">112.3 (RF)</td><td class="n">−4 to +13</td></tr>
+<tr><td>COVID-19 lockdown (25 Mar – 31 May 2020)</td><td class="n">100,631</td><td class="n">40.1</td><td class="n">35.5</td><td class="n">30.7 (RF)</td><td class="n">+10 to +23</td></tr>
+<tr><td>Rest of the year</td><td class="n">401,657</td><td class="n">68.5</td><td class="n">50.5</td><td class="n">42.2 (RF, XGB)</td><td class="n">+4 to +16</td></tr>
+</table>
+<div class="figrow">
+<figure style="flex:2.29"><img src="file:///D:/ML%20Project/reports/figures/error_analysis/rmse_by_change.png"><figcaption><b>Figure 8.</b> RMSE by how much PM2.5 changes over the next 24 h: persistence wins on stable hours, every model on large changes.</figcaption></figure>
+<figure style="flex:2.63"><img src="file:///D:/ML%20Project/reports/figures/error_analysis/delhi_diwali_stubble.png"><figcaption><b>Figure 9.</b> Delhi station mean, Oct–Nov 2019 (3 h smoothing): persistence repeats each spike a day late; XGBoost rises only part of the way.</figcaption></figure>
+</div>
+<ul>
+<li><b>Diwali:</b> every model under-forecasts the firecracker spike: only <code>days_to_diwali</code> and <code>is_holiday</code> describe it, four Diwalis in training cannot teach its size, and the emissions are not observed. <b>Stubble burning:</b> models are almost unbiased; fire, upwind-fire and seasonal features carry the signal. <b>Lockdown:</b> models follow the drop through recent readings but stay too high, since 2015–2018 never had such clean spring air (the seasonal baseline is worse, +25).</li>
+<li><b>Across models.</b> Random Forest has the lowest error in most slices. AdaBoost is best on severe hours and Diwali but worst on clean hours (bias +16). The Decision Tree is weakest throughout. New stations are over-forecast by +10 to +20 because their cities are cleaner than the training average.</li>
+</ul>
+
+<h2>12. Analysis F: explainability</h2>
+<p class="lead">The forecast is driven by recent PM2.5 and the station's typical level, adjusted by the weather. The main weather effects are physically correct; three secondary features are not, and we show why (<code>notebooks/07_explainability.ipynb</code>).</p>
+<p><b>Methods.</b> Exact TreeSHAP on 1,000 test-year rows (400 for RF) for DT, RF, HistGB and XGBoost: baseline + SHAP values reproduce every prediction exactly (max gap 0.000). Permutation importance on 10,000 validation rows for all five models; it is the only method covering AdaBoost, which has no exact TreeSHAP. Partial dependence on BLH, wind speed and humidity for all five models.</p>
+<div class="two keep">
+<div style="flex:1">
+<table>
+<tr><th>Feature group (share of mean |SHAP|)</th><th class="n">DT</th><th class="n">RF</th><th class="n">HGB</th><th class="n">XGB</th></tr>
+<tr><td>PM2.5 history</td><td class="n">22%</td><td class="n">54%</td><td class="n">22%</td><td class="n">31%</td></tr>
+<tr><td>Location &amp; profile</td><td class="n">25%</td><td class="n">12%</td><td class="n">33%</td><td class="n">24%</td></tr>
+<tr><td>Current pollutants</td><td class="n">44%</td><td class="n">10%</td><td class="n">16%</td><td class="n">14%</td></tr>
+<tr><td>Weather at <i>t</i></td><td class="n">2%</td><td class="n">11%</td><td class="n">15%</td><td class="n">15%</td></tr>
+<tr><td>Calendar</td><td class="n">3%</td><td class="n">3%</td><td class="n">6%</td><td class="n">5%</td></tr>
+<tr><td>Fires</td><td class="n">2%</td><td class="n">3%</td><td class="n">4%</td><td class="n">5%</td></tr>
+<tr><td>Other history, neighbours, flags</td><td class="n">2%</td><td class="n">7%</td><td class="n">5%</td><td class="n">6%</td></tr>
+</table>
+<p>In every model the top two features are <code>station_profile_PM25</code> and <code>PM25</code> (now), and for the three ensembles the third is <code>PM25_lag1</code>. The single tree and AdaBoost (permutation importance: 4% weather) lean almost entirely on current PM2.5 and the profile; the ensembles spread credit across the weather, part of why they are more accurate.</p>
+</div>
+<figure style="flex:1"><img src="file:///D:/ML%20Project/reports/figures/explainability/shap_beeswarm.png"><figcaption><b>Figure 10.</b> XGBoost SHAP values for the 12 strongest features on 1,000 test-year forecasts (dark = high value). High current and typical PM2.5 push up; a deep boundary layer pushes down.</figcaption></figure>
+</div>
+<table>
+<tr><th>Driver</th><th>What the models learned</th><th>Physics</th><th>Verdict</th></tr>
+<tr><td>Boundary-layer height at <i>t</i></td><td>Higher → lower forecast (Spearman ρ value vs SHAP −0.72 to −0.90); below ~200 m adds up to 8 µg/m³, flat above ~500 m</td><td>Shallow mixing layer traps pollution</td><td>consistent</td></tr>
+<tr><td>Wind speed at <i>t</i></td><td>ρ −0.74 to −0.88; −1 to −4 µg/m³ above ~10 km/h</td><td>Ventilation disperses pollution</td><td>consistent</td></tr>
+<tr><td>Rain over past 24 h</td><td>ρ −0.86 to −0.89</td><td>Rain washes particles out</td><td>consistent</td></tr>
+<tr><td>Temperature</td><td>ρ −0.66 (XGB), −0.77 (RF); strongest below 20 °C</td><td>Cold months bring inversions, heating</td><td>consistent</td></tr>
+<tr><td>Fires within 300 km, 72 h</td><td>ρ +0.44 (XGB), +0.74 (RF); +0.79 in north India in Oct–Nov</td><td>Crop-residue smoke</td><td>consistent</td></tr>
+<tr><td>Relative humidity</td><td>Inconsistent across models, under ±1 µg/m³</td><td>Ambiguous (winter fog vs monsoon air)</td><td>as expected</td></tr>
+<tr><td>24 h mean wind, 24 h mean BLH</td><td>Boosters: higher → higher forecast</td><td>Should lower it</td><td>contradicts</td></tr>
+<tr><td>Upwind fires, 24 h</td><td>XGB, HGB: more fires → lower; RF: higher</td><td>Should raise it</td><td>contradicts</td></tr>
+<tr><td>COVID stringency</td><td>Never used (SHAP = 0)</td><td>Should lower it</td><td>unlearnable</td></tr>
+</table>
+<div class="figrow">
+<figure style="flex:1.83"><img src="file:///D:/ML%20Project/reports/figures/explainability/shap_dependence_weather.png"><figcaption><b>Figure 11.</b> How each weather and fire value pushes the XGBoost forecast (black: binned median). BLH, rain and temperature behave as physics expects; 24 h mean wind and upwind fires do not.</figcaption></figure>
+<figure style="flex:1.6"><img src="file:///D:/ML%20Project/reports/figures/explainability/partial_dependence.png"><figcaption><b>Figure 12.</b> Partial dependence on BLH, wind speed and humidity for all five models (change from each curve's lowest grid value). The Decision Tree barely uses wind or humidity.</figcaption></figure>
+</div>
+<p><b>Why three features contradict physics.</b> A follow-up (<code>src/models/physics_probe.py</code>) rejected two explanations: credit split between correlated twins (summing SHAP over all wind features is still positive) and season-specific physics (the positive wind effect appears in every season, even the monsoon, where the raw data says the opposite, ρ −0.33). In the raw data the features behave physically (24 h mean wind ρ −0.26, 24 h mean BLH −0.45, upwind fires +0.34 vs tomorrow's PM2.5). The likely cause is redundancy: today's PM2.5 already reflects yesterday's ventilation and smoke, so the boosters use these features only for small corrections (mean |SHAP| 0.5–2 vs ~60 for current PM2.5 in a polluted hour), whose sign is not pinned down. <i>SHAP explains the model, not the atmosphere</i>; the app therefore leaves these averages out of its what-if sliders by default (D21). <b>COVID stringency</b> was 0 throughout 2015–2018, so no tree can split on it; the lockdown reached the models only through recent readings, hence the ~+13 over-forecast.</p>
+<p><b>One forecast explained (Delhi DL015, 01:00 on 28 Oct 2019, after Diwali).</b> XGBoost forecast 335 µg/m³ against an actual ~1,000, starting from an average of 93: current PM2.5 = 394 (+59), the station's typical level for late October at 1 am (+50), PM2.5 one hour earlier (+36), days to Diwali = 1 (+11), the 72 h fire counts (+6 to +8 each). The model knew it was Diwali and stubble season, but its learned Diwali effect is only ~11 µg/m³.</p>
+
+<h2>13. The application</h2>
+<p class="lead">A Streamlit app serves every forecast live from the saved models: pick a station and day, and see the forecast, its AQI category, an early warning and an explanation (<code>app/app.py</code>, <code>app/backend.py</code>).</p>
+<table>
+<tr><th>Tab</th><th>User action</th><th>What it shows</th></tr>
+<tr><td>Forecast</td><td>Picks city, station, day, models</td><td>Hourly 24 h-ahead forecast per model vs actual over CPCB AQI colour bands; daily-mean forecast and AQI category badge; highest probability of Poor or worse; early-warning banner; per-model table; surrounding month; the station's 18-month track record</td></tr>
+<tr><td>Early-warning board</td><td>Picks an hour</td><td>Map of India with every station coloured by forecast category; stations warned; warnings that came true and that were missed</td></tr>
+<tr><td>What-if</td><td>Moves sliders: BLH, wind, rain, temperature, fires</td><td>All five models re-run on the changed inputs, before and after</td></tr>
+<tr><td>Why this forecast?</td><td>Picks a model</td><td>Exact SHAP contributions of the top features for that hour, and totals by feature group</td></tr>
+<tr><td>Model comparison</td><td>Picks an evaluation set</td><td>Benchmark tables and charts, and every analysis figure</td></tr>
+<tr><td>About</td><td>—</td><td>Task, data, models and limitations in plain words</td></tr>
+</table>
+<p><b>Integration.</b> The app does not read precomputed predictions: it loads the pipeline's feature rows and runs the saved <code>models/*.joblib</code>; a test confirms its live predictions match the benchmark's saved test predictions exactly (8,624 rows, max difference 0.0000). <b>Beyond the basic brief:</b> the all-India warning map with hit-and-miss counts, what-if scenarios across all models, a SHAP explanation per forecast, the station's track record, and explicit handling of new stations and days with no data. <b>Testing:</b> <code>tests/test_app_backend.py</code> passes 12/12 checks (model loading, live vs benchmark predictions, SHAP additivity, what-if direction, the board, AQI categories); <code>tests/test_app_ui.py</code> renders every tab headlessly in 6 scenarios (incl. a new station, the lockdown, a day with no data). The tests caught two real bugs, both fixed.</p>
+
+<h2>14. Limitations and future work</h2>
+<table>
+<tr><th>Limitation</th><th>Evidence</th><th>What would address it</th></tr>
+<tr><td>Severe spikes under-forecast by 100–127 µg/m³</td><td>Bias on Severe hours; Diwali −24 to −43</td><td>Emission inputs (firecracker sales, traffic); a loss weighting extremes (quantile or log target); a dedicated alert model</td></tr>
+<tr><td>Weather observed at <i>t</i>, not forecast for <i>t</i> + 24</td><td>Strict design (D6)</td><td>Numerical weather forecasts (IMD, ECMWF) as inputs; §10 gives the upper bound (&lt; 5%)</td></tr>
+<tr><td>COVID stringency unlearnable</td><td>Constant 0 in training</td><td>Train on data including the lockdown, or a regime-specific model</td></tr>
+<tr><td>New stations and new cities</td><td>New-station bias +10 to +20; LOCO clean cities +17 to +22</td><td>A few months of local data for the profile; city covariates (population, land use)</td></tr>
+<tr><td>Three secondary features have unphysical effects</td><td>Physics probe, §12</td><td>Drop redundant features, or monotone constraints in XGBoost</td></tr>
+<tr><td>Stale station profile</td><td>Removing it improves test RMSE (§10)</td><td>Recompute from the most recent 12 months</td></tr>
+<tr><td>Fire counts are an index, not emissions</td><td>MODIS misses small/cloudy fires</td><td>VIIRS 375 m detections; CAMS smoke transport</td></tr>
+<tr><td>Delhi dominates training (42%); one test year; 26 stations at city centre</td><td>Data structure; chronological design; geocoding</td><td>Per-region models or re-weighting; walk-forward evaluation over several years; official CPCB coordinates</td></tr>
+</table>
+
+<h2>15. Reproducibility and decision log</h2>
+<p>Every number in this report is produced by scripts in the repository with fixed random seeds (Python 3.13, <code>pip install -r requirements.txt</code>, 8-core 7.7 GB Windows PC). <b>Download</b> (<code>src/data/</code>): <code>download_cpcb.py</code> (Kaggle token), <code>geocode_stations.py</code>, <code>download_era5.py</code> (resumable), <code>download_firms.py</code>, <code>build_calendar.py</code>. <b>Clean:</b> <code>src/data/clean.py</code>. <b>Features → benchmark</b> in one run (~75 min): <code>powershell -ExecutionPolicy Bypass -File src\run_pipeline.ps1</code>, which builds features, sample and evaluation sets, runs both leakage test suites (stopping on failure), then the benchmark. <b>Analyses:</b> <code>src/models/ablation.py</code> (~3 h, resumable), <code>loco.py</code> (10 min), <code>physics_probe.py</code>, <code>r2_context.py</code>. <b>Notebooks</b> 01–07 (acquisition, EDA, cleaning, modelling, error analysis, ablation, explainability). <b>App:</b> <code>.venv\Scripts\streamlit run app\app.py</code>.</p>
+<div class="keep"><h3>Decision log (full text in DECISIONS.md)</h3><table class="small">
+<tr><th>#</th><th>Decision</th><th>Choice</th><th>Main reason</th><th>#</th><th>Decision</th><th>Choice</th><th>Main reason</th></tr>
+<tr><td>D1</td><td>Dataset</td><td>CPCB hourly (Kaggle)</td><td>National regulator; 2.59M rows</td><td>D12</td><td>Split</td><td>Train 2015–18, val H1 2019, test Jul 2019–Jun 2020, 24 h buffer</td><td>No future information; every season tested</td></tr>
+<tr><td>D2</td><td>Extra sources</td><td>ERA5, FIRMS, holidays, COVID phases</td><td>Weather and emissions drive PM2.5</td><td>D13</td><td>Spatial scope</td><td>Known stations; LOCO as check</td><td>A board's use; same-city ρ 0.91</td></tr>
+<tr><td>D3</td><td>Size</td><td>Features on all rows; 2.5 lakh sample</td><td>Lags need continuous series</td><td>D14</td><td>Sampling</td><td>Station × year × month, training only</td><td>Cheap training, complete evaluation</td></tr>
+<tr><td>D4</td><td>Target</td><td>PM2.5 + Poor or worse (&gt; 90), derived and direct</td><td>AQI trivial for persistence, leak-prone</td><td>D15</td><td>New stations</td><td>Reported separately</td><td>A different task</td></tr>
+<tr><td>D5</td><td>Horizon</td><td>24 h</td><td>Persistence R² 0.44 vs 0.87 at 1 h</td><td>D16</td><td>GB implementation</td><td>HistGradientBoosting</td><td>Same algorithm, seconds per fit</td></tr>
+<tr><td>D6</td><td>Weather</td><td>Strict, at <i>t</i>; <i>t</i>+24 ablation only</td><td>Future weather is leakage</td><td>D17</td><td>Analyses</td><td>A, E, F</td><td>Fit the features and episodes built</td></tr>
+<tr><td>D7</td><td>Faults</td><td>Flat-line, spike, implausible, PM order; ceilings flagged</td><td>Removes faults, keeps episodes</td><td>D18</td><td>Tuning</td><td>15-config random search on validation</td><td>Defensible, affordable</td></tr>
+<tr><td>D8</td><td>Sparse pollutants</td><td>Drop Xylene</td><td>80% missing</td><td>D18a</td><td>AdaBoost search</td><td>30k rows</td><td>Sequential, single core</td></tr>
+<tr><td>D9</td><td>Imputation scope</td><td>Short gaps only; target never imputed</td><td>74% of missing in outages &gt; 7 days</td><td>D19</td><td>Profile fallback</td><td>Station → city → all-India</td><td>Fixed XGBoost's NaN routing</td></tr>
+<tr><td>D10</td><td>Boosting</td><td>AdaBoost, gradient boosting, XGBoost</td><td>All prescribed types</td><td>D20</td><td>LOCO design</td><td>All-India profile for held-out city</td><td>Mimics a new city, no identity leak</td></tr>
+<tr><td>D11</td><td>Imputation method</td><td>Diurnal-adjusted ffill, first 6 h (D11a)</td><td>Causal; 3–12% better than ffill</td><td>D21</td><td>What-if sliders</td><td>Weather at <i>t</i>; 24 h means opt-in</td><td>Unphysical learned effects (§12)</td></tr>
+</table>
+
+</div><div class="repo">GitHub repository (code, notebooks, results, app): <a href="https://github.com/Awwab157/Machine-Larping">https://github.com/Awwab157/Machine-Larping</a></div>
+
+</body>
+</html>

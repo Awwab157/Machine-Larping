@@ -43,6 +43,9 @@ Rebuild and run a notebook: `python notebooks\_build\build_X_nb.py`, then `pytho
   - Report: https://claude.ai/artifact/2TuCty1F3WXY3baEdAtKBX
   - Viva guide: https://claude.ai/artifact/NfgDHYrevrqRyMoU1az9Z7
 
+- **PDF report** (10 pages, team names at top, GitHub link at end): `reports/Project_Report.pdf`. Source: `reports/Project_Report_source.html`. To rebuild, print it to PDF with headless Edge: `msedge --headless=new --no-pdf-header-footer --print-to-pdf=<out> <html>`.
+- Requirements check against ProblemStatement.pdf (2026-11-30): every item is met. The leakage tests (13/13), weather tests (8/8) and app tests (12/12 and 6/6) all pass on a rerun.
+
 ## Next steps (Claude)
 
 1. Optional: slides for the presentation, if the course needs them.
